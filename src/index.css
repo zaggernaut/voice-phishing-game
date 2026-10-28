@@ -1,0 +1,84 @@
+@import 'tailwindcss';
+
+/* ─────────────────────────────────────────────
+   디자인 토큰
+   ───────────────────────────────────────────── */
+@theme {
+  --color-room-bg: #0f1210;
+  --color-phone-bezel: #1c1d22;
+
+  /* Figma "평범한 오후" 메뉴 팔레트 */
+  --color-ink: #f4f2ec; /* 본문 흰색 */
+  --color-accent: #e9e1cf; /* 크림색 주 버튼 */
+  --color-panel: #2e4641; /* 딥그린 보조 버튼 */
+  --color-panel-soft: #35514b;
+
+  /* 가상 휴대전화 — Figma "평범한 오후 Stage 01" 라이트 iOS 스타일 */
+  --color-ios-bg: #f2f2f7; /* 그룹 배경 */
+  --color-ios-card: #ffffff;
+  --color-ios-text: #000000;
+  --color-ios-sub: #8e8e93; /* 보조 텍스트 */
+  --color-ios-sep: #d1d1d6;
+  --color-ios-blue: #007aff;
+  --color-ios-green: #34c759;
+  --color-ios-red: #ff3b30;
+
+  /* 통화·잠금 화면은 실제 iOS처럼 어둡게 */
+  --color-phone-screen: #1c1c1e;
+
+  --color-danger: #ff3b30;
+  --color-safe: #34c759;
+  --color-caution: #ff9f0a;
+}
+
+/* ─────────────────────────────────────────────
+   게임용 기본값: 웹사이트처럼 보이지 않게
+   ───────────────────────────────────────────── */
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden; /* 페이지 스크롤 금지 */
+  background: var(--color-room-bg);
+  overscroll-behavior: none; /* 모바일 당겨서 새로고침 방지 */
+}
+
+body {
+  font-family:
+    'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Segoe UI',
+    'Malgun Gothic', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  color: #f2f2f3;
+}
+
+/* 텍스트 드래그 선택 금지 — 게임에서 가장 "웹 같아" 보이는 요소 */
+* {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* 입력창에서는 선택 허용 */
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* 포커스 링 제거 (접근성을 위해 키보드 탐색 시에만 표시) */
+:focus {
+  outline: none;
+}
+:focus-visible {
+  outline: 2px solid var(--color-caution);
+  outline-offset: 2px;
+}
+
+/* 스크롤바 숨김 (스크롤 자체는 동작) */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
