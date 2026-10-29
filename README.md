@@ -1,6 +1,6 @@
 # AI 음성 기반 보이스피싱 예방 시리어스 게임
 
-3인 캡스톤 팀의 PC 웹 게임. 현재는 실행 환경만 제공하며 실제 게임 화면은 구현하지 않았습니다.
+3인 캡스톤 팀의 PC 웹 게임. 중간데모용 메인 → 스테이지 선택 → Stage 01 안내 → 거실 화면을 제공합니다.
 
 ## 시작
 Node.js 22.22.3 이상(22 계열 권장), npm, Git이 필요합니다.
@@ -22,7 +22,7 @@ nvm을 쓰지 않으면 해당 Node 버전을 직접 설치합니다.
 ## 구조와 기술
 React + TypeScript + Vite. 고정 시점 배경과 클릭 UI에 적합합니다.
 3D 이동이나 복잡한 물리 구현이 필요해지면 게임 엔진을 별도 검토합니다.
-추가 라우팅·전역 상태 라이브러리는 아직 도입하지 않습니다.
+추가 라우팅·전역 상태 라이브러리는 아직 도입하지 않습니다. 구현 범위는 [데모 안내](docs/demo-implementation.md)를 참고합니다.
 
 - game/src/screens/: main-menu, stage-select(A), quest-intro, living-room(B)
 - game/src/components/: 공통 UI(C)
