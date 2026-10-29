@@ -36,3 +36,6 @@ React + TypeScript + Vite. 고정 시점 배경과 클릭 UI에 적합합니다.
 상세 규칙은 [협업 안내](docs/team-workflow.md), [범위와 디자인](docs/README.md)을 참고합니다.
 환경 설정 예시는 game/.env.example이며 필요한 경우 .env.local로 복사합니다.
 VITE_ 환경 변수는 공개됩니다. ElevenLabs 키는 향후 서버에서만 보관하며 이 프로젝트에 넣지 않습니다.
+
+## Stage 01 First Playable
+전체 플레이 및 테스트 방법: [First Playable 안내](docs/first-playable.md). game에서 npm test로 게임 상태와 결과 판정을 검증합니다.

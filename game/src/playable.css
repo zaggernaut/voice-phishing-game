@@ -1,0 +1,11 @@
+.play-room,.result-screen{position:absolute;inset:0;background:url('./assets/figma/room.png') center/cover}
+.room-toolbar{position:absolute;top:30px;left:45px;right:45px;display:flex;align-items:center;gap:20px;font-size:25px}
+.room-toolbar span{margin-right:auto;background:#273932e8;padding:15px 25px;border-radius:8px}
+.play-room button,.result-screen button{background:#e5ddc9;color:#23302c;padding:17px 25px;border-radius:8px;font-size:25px;cursor:pointer}
+.play-room button:disabled{opacity:.5;cursor:default}
+.play-panel{position:absolute;left:100px;right:100px;bottom:90px;padding:30px 40px;background:#182923f2;border:1px solid #647268;border-radius:12px;font-size:27px;line-height:1.55;max-height:800px;overflow:auto}
+.play-panel h2{font-size:36px;margin:8px 0 18px}.eyebrow{font-size:22px;color:#cbd6c0}.actions{display:flex;gap:18px;flex-wrap:wrap;margin-top:25px}.family{border-top:1px solid #647268;margin-top:25px;padding-top:20px}.family p{margin-top:12px;font-size:24px}
+.table-phone{position:absolute;left:860px;top:805px;width:98px;height:211px;border:6px solid #14171c;border-radius:22px;background:#26383d;transform:rotate(18deg);display:grid;place-items:center;font-size:13px;color:white}
+.fiction{position:absolute;bottom:24px;left:100px;font-size:19px;background:#182923e8;padding:5px 12px}
+.result-screen{padding:90px 140px;background-image:linear-gradient(#101b1ad1,#101b1ad1),url('./assets/figma/room.png');font-size:26px}
+.result-screen h1{font-size:49px;font-weight:400;margin:35px 0}.review{display:grid;grid-template-columns:1fr 1fr;gap:50px;background:#273932e8;border-radius:12px;padding:30px 35px;margin-top:45px;height:500px;overflow:auto;font-size:24px;line-height:1.5}.review h2{font-size:26px;color:#cbd6c0;margin:0 0 15px}.review p{margin-bottom:18px}.review ol{margin:0;padding-left:30px}.result-screen small{display:block;margin-top:25px;font-size:18px}
