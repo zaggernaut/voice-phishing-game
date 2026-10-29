@@ -22,3 +22,18 @@ test('legacy CHECK CONFIRM cannot grant verification',()=>{const s=play('START',
 test('official dial needs source and ended call',()=>{assert.equal(play('START','RECEIVE','ANSWER','SOURCE_FOUND','OFFICIAL_DIALED').official,false);assert.equal(play('START','RECEIVE','REJECT','OFFICIAL_DIALED').official,false)})
 
 test('message event before delivery is ignored',()=>{const s=play('START');assert.equal(reduce(s,{type:'MESSAGE_READ'}),s)})
+
+test('silent demo ticks deliver one message without inventing choices',()=>{
+ let s=play('START','RECEIVE','ANSWER')
+ for(let i=0;i<6;i++) s=reduce(s,{type:'CALL_TICK'})
+ assert.equal(s.callSeconds,6);assert.equal(s.messageDelivered,true)
+ assert.equal(s.dialogue,0);assert.equal(s.risky,false)
+ assert.equal(s.log.filter(e=>e.type==='MESSAGE_RECEIVED').length,1)
+ assert.equal(s.log.some(e=>['LISTEN','QUESTION','RISK'].includes(e.type)),false)
+ s=reduce(s,{type:'END'});assert.equal(reduce(s,{type:'CALL_TICK'}),s)
+})
+test('demo clock pauses and restart clears message and time',()=>{
+ let s=play('START','RECEIVE','ANSWER','CALL_TICK','PAUSE')
+ assert.equal(reduce(s,{type:'CALL_TICK'}),s)
+ s=reduce(s,{type:'RESTART'});assert.equal(s.callSeconds,0);assert.equal(s.messageDelivered,false)
+})
