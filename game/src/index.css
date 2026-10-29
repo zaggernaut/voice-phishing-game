@@ -1,2 +1,9 @@
-body { margin: 0; font-family: system-ui, sans-serif; }
-main { padding: 2rem; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #101b1a; color: #f5f2e9; font-family: "Noto Sans KR", sans-serif; }
+p { margin: 0; }
+button { border: 0; font: inherit; }
+button:disabled { cursor: not-allowed; }
+button:focus-visible { outline: 4px solid #e5ddc9; outline-offset: 5px; }
+button:not(:disabled):hover { filter: brightness(1.12); }
+.viewport { width: 100vw; height: 100dvh; display: grid; place-items: center; overflow: hidden; }
+.game-frame { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform: translate(-50%, -50%) scale(min(calc(100vw / 1920px), calc(100dvh / 1080px))); }

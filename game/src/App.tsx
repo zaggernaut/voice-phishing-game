@@ -1,3 +1,15 @@
+import { useState } from 'react'
+import type { Screen } from './state/screens'
+import MainMenu from './screens/main-menu/MainMenu'
+import StageSelect from './screens/stage-select/StageSelect'
+import QuestIntro from './screens/quest-intro/QuestIntro'
+import LivingRoom from './screens/living-room/LivingRoom'
+import './design.css'
+
+const screens = { 'main-menu': MainMenu, 'stage-select': StageSelect, 'quest-intro': QuestIntro, 'living-room': LivingRoom }
+
 export default function App() {
-  return <main><h1>개발 환경 준비 완료</h1><p>게임 화면은 다음 단계에서 구현합니다.</p></main>
+  const [screen, navigate] = useState<Screen>('main-menu')
+  const CurrentScreen = screens[screen]
+  return <main className="viewport"><section className="game-frame" aria-label="평범한 오후" key={screen}><CurrentScreen navigate={navigate} /></section></main>
 }
