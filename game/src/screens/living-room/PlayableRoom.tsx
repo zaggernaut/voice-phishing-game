@@ -26,7 +26,7 @@ export default function PlayableRoom({ state: s, dispatch, leave }: { state: Sta
       {['ended','checking','resolved'].includes(s.phase) && <><h2>{s.official ? '고객센터 상담을 마쳤습니다' : '전화가 끝났습니다'}</h2><p>휴대전화 앱이나 주변 정보를 살펴볼 수 있습니다.</p><div className="actions"><button onClick={() => setPhone(true)}>휴대전화 열기</button><button onClick={() => send('COMPLETE')}>오후의 이야기를 마친다</button></div></>}
       {familyOpen && <p>자녀: {familyReply}</p>}
     </section>}
-    {phone && !s.paused && !quest && <Smartphone state={s} send={send} close={() => setPhone(false)} />}
+    {<div className={phone && !s.paused && !quest ? "phone-visible" : "phone-hidden"} inert={!phone || s.paused || quest}><Smartphone key={s.run} state={s} send={send} close={() => setPhone(false)} /></div>}
     <small className="fiction">교육 목적의 가상 상황 · 온담금융은 가상의 기관입니다.</small>
   </div>
 }

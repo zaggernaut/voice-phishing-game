@@ -8,6 +8,7 @@ import Result from './screens/result/Result'
 import { initialState, reduce } from './game/engine'
 import './design.css'
 import './playable.css'
+import './phone-device.css'
 export default function App() {
   const [screen, setScreen] = useState<Screen>('main-menu')
   const [state, dispatch] = useReducer(reduce, undefined, initialState)

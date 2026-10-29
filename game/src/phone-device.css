@@ -1,0 +1,40 @@
+/* Figma: 390×844 device, 370×824 display, 48/40px corners. */
+.smartphone.device{left:auto;right:210px;top:65px;width:390px;height:844px;transform:scale(1.1);transform-origin:top right;border:10px solid #14171c;border-radius:48px;background:#f2f2f7;color:#141417;display:block;font-family:Arial,"Noto Sans KR",sans-serif;font-size:17px;box-shadow:0 24px 70px #0007;animation:pick-up .22s ease-out}
+.device-home>div{position:absolute!important;left:-10px;top:-10px}.device .home-hit{position:absolute;z-index:2;width:60px;height:60px;background:transparent!important;border-radius:14px;padding:0;margin:0}
+.device .device-close{position:absolute;left:-145px;top:0;background:#273932ed;color:#f5f2e9;font-size:18px;white-space:nowrap}
+.device .device-status{position:absolute;left:21px;right:21px;top:16px;display:flex;justify-content:space-between;font-size:16px;height:32px;align-items:center}
+.device-status i{position:absolute;left:106px;top:-6px;width:116px;height:32px;border-radius:18px;background:black}
+.device .device-nav{position:absolute;left:0;right:0;top:52px;height:58px;border-bottom:.5px solid #c6c6c8;padding:0 15px;justify-content:flex-start;gap:15px}
+.device button{font-size:17px;background:white;color:#007aff;padding:12px;border-radius:10px;cursor:pointer}
+.device button:disabled{opacity:.45;cursor:default}.device .device-nav button{background:transparent;font-size:32px;padding:0 0 6px;min-width:25px}
+.device .app-content{position:absolute;left:0;right:0;top:111px;bottom:32px;padding:24px 15px;overflow-y:auto;font-size:17px;line-height:1.4}
+.device .app-content h2{font-size:27px;font-weight:400;margin:10px 0 24px}.device .app-content h3{font-size:19px}.device .app-content p{margin:14px 0}.device .app-content input{font-size:20px;border:0;border-radius:10px;background:#e5e5ea;padding:12px}
+.device .home-indicator{position:absolute;bottom:12px;left:120px;width:130px;height:5px;border-radius:3px;background:#111;padding:0}
+.device-call{background:#26383d!important;color:white!important}.device-call .home-indicator{background:white}.device-call .device-nav{display:none}.device-call .app-content{top:95px}
+.device-call .app-content>h2{display:none}.incoming-call{text-align:center;padding-top:40px;min-height:590px;position:relative}.incoming-call h2,.active-call h2{font-size:32px!important}.incoming-call p,.active-call p{color:#c3ccd0}
+.incoming-actions{display:flex;justify-content:space-between;position:absolute;bottom:20px;left:25px;right:25px}
+.device .round-call{width:100px;background:transparent;color:white;padding:0;font-size:15px}
+.round-call img{display:block;padding:22px;border-radius:50%;width:76px;height:76px;margin:0 auto 12px}
+.decline img{background:#ff453a}.accept img{background:#34c759}.active-call{text-align:center}.call-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:35px 0}
+.device .call-tools button{background:transparent;color:white;padding:0;font-size:14px;display:flex;align-items:center;flex-direction:column;gap:7px}
+.call-tools img{box-sizing:content-box;width:28px;height:28px;padding:22px;background:#526267;border-radius:50%}
+.device .actions{display:grid;gap:8px;margin:16px 0}.device .actions button{font-size:16px;margin:0;padding:12px;text-align:left;background:#526267;color:white}
+.device .eyebrow{font-size:14px;color:#c3ccd0}.device .keypad{display:grid;grid-template-columns:repeat(3,76px);justify-content:space-between;gap:15px;margin:25px 12px}
+.device .keypad button{width:76px;height:76px;border-radius:50%;font-size:32px;background:#e5e5ea;color:#111;padding:0;margin:0}
+.device .dial-button{background:#34c759;color:white;display:inline-flex;align-items:center;gap:10px}.dial-button img{width:28px;height:28px}.phone-tabs{display:flex;justify-content:space-around;border-top:1px solid #c6c6c8;margin-top:20px}
+.account-card{background:#157a77;border-radius:20px;padding:20px;color:white;margin:30px 0}.account-card strong{font-size:32px;font-weight:400}.account-card p:last-child{font-size:13px}
+.device .bank-row{display:block;text-align:left;width:100%;color:#111}.bank-row small{display:block;color:#77777d;margin-top:8px}
+.device .search-results button{font-size:16px}.device .call-banner{position:absolute;left:15px;right:15px;top:420px;background:#26383df5;color:white;box-shadow:0 6px 20px #0005}
+.table-phone:hover{outline:4px solid #e5ddc9;filter:brightness(1.2)}.child-hotspot:hover{outline:3px solid #e5ddc9}.play-room:has(.device-call) .table-phone{box-shadow:0 0 20px #cbd6c0}
+@keyframes pick-up{from{opacity:0;translate:0 35px}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:reduce){.smartphone.device{animation:none}}
+.device-call .app-content{overflow:visible}.device-call .active-call{position:absolute;inset:35px 15px 0}.device-call .call-tools{margin-top:120px;gap:35px 10px}.device-call .call-tools button:has(span){min-height:80px;padding-top:10px;font-size:30px}.device-call .call-tools span{font-size:13px}
+.device .conversation-caption{position:absolute;left:-870px;top:270px;width:740px;padding:25px 30px;border-radius:12px;background:#182923f5;color:#f5f2e9;box-shadow:0 12px 50px #0005;font-size:24px;max-height:520px;overflow:auto}
+.device .conversation-caption .eyebrow{font-size:18px}.device .conversation-caption .actions button{font-size:21px;padding:15px}
+.device .end-call{position:absolute;left:147px;bottom:65px;width:76px;height:76px;padding:22px;background:#ff453a;border-radius:50%}.end-call img{width:32px;height:32px}
+.device-call .app-content>p,.device-call .app-content>h3,.device-call .app-content>ul{display:none}
+.message-time{text-align:right;color:#8e8e93;font-size:12px}.message-bubble{background:#e9e9eb;border-radius:18px;padding:15px;margin-top:34px}.device .message-bubble button{background:transparent;color:#007aff;text-align:left;padding:0;word-break:break-all}.message-foot{font-size:12px;color:#8e8e93}
+.device .app-content:has(.account-card)>button{display:block;width:100%;text-align:left;background:white;color:#111;margin:10px 0}
+.play-room:has(.device:not([hidden])) .child-hotspot{right:40px}
+.phone-hidden{visibility:hidden;transition:visibility 180ms}.phone-hidden .device{opacity:0;translate:0 45px;pointer-events:none}.phone-visible .device{opacity:1;translate:0 0}.phone-visible .device,.phone-hidden .device{transition:opacity 180ms,translate 180ms}
+@media(prefers-reduced-motion:reduce){.phone-hidden,.phone-visible .device,.phone-hidden .device{transition:none}}

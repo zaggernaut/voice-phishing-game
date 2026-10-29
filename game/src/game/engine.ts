@@ -3,17 +3,18 @@ export type Phase = 'waiting' | 'ringing' | 'calling' | 'ended' | 'checking' | '
 export type EventType = 'START' | 'RESTART' | 'PAUSE' | 'RECEIVE' | 'ANSWER' | 'REJECT' | 'LISTEN' | 'QUESTION' | 'END' | 'FAMILY' | 'CHECK' | 'CONFIRM' | 'RISK' | 'COMPLETE' | 'SOURCE_FOUND' | 'OFFICIAL_DIALED' | 'MESSAGE_READ' | 'SEARCHED' | 'UNTRUSTED_OPENED' | 'OTHER_DIALED'
 export type Event = { type: EventType }
 export type Log = { order: number; type: string; phase: Phase; dialogue: number }
-export type State = { stage: 1; phase: Phase; dialogue: number; paused: boolean; sourceFound: boolean; family: boolean; official: boolean; risky: boolean; result: 'A' | 'B' | 'C' | null; log: Log[] }
-export const initialState = (): State => ({ stage: 1, phase: 'waiting', dialogue: 0, paused: false, sourceFound: false, family: false, official: false, risky: false, result: null, log: [] })
+export type State = { run: number; stage: 1; phase: Phase; dialogue: number; paused: boolean; sourceFound: boolean; family: boolean; official: boolean; risky: boolean; result: 'A' | 'B' | 'C' | null; log: Log[] }
+export const initialState = (): State => ({ run: 0, stage: 1, phase: 'waiting', dialogue: 0, paused: false, sourceFound: false, family: false, official: false, risky: false, result: null, log: [] })
 export function reduce(s: State, e: Event): State {
-  if (e.type === 'START' || e.type === 'RESTART') return { ...initialState(), log: [{ order: 1, type: e.type, phase: 'waiting', dialogue: 0 }] }
+  if (e.type === 'START' || e.type === 'RESTART') return { ...initialState(), run: s.run + 1, log: [{ order: 1, type: e.type, phase: 'waiting', dialogue: 0 }] }
   if (e.type === 'PAUSE') return s.phase === 'result' ? s : { ...s, paused: !s.paused }
   if (s.paused || s.phase === 'result') return s
   let next: State
   switch (e.type) {
     case 'SOURCE_FOUND': if (s.sourceFound) return s; next = { ...s, sourceFound: true }; break
     case 'OFFICIAL_DIALED': if (!s.sourceFound || !['ended','checking'].includes(s.phase)) return s; next = { ...s, official: true, phase: 'resolved' }; break
-    case 'MESSAGE_READ': case 'SEARCHED': case 'UNTRUSTED_OPENED': next = { ...s }; break
+    case 'MESSAGE_READ': if (s.dialogue < 2) return s; next = { ...s }; break
+    case 'SEARCHED': case 'UNTRUSTED_OPENED': next = { ...s }; break
     case 'OTHER_DIALED': if (s.phase === 'calling' || s.phase === 'ringing') return s; next = { ...s }; break
     case 'RECEIVE': if (s.phase !== 'waiting') return s; next = { ...s, phase: 'ringing' }; break
     case 'ANSWER': if (s.phase !== 'ringing') return s; next = { ...s, phase: 'calling' }; break
@@ -22,8 +23,7 @@ export function reduce(s: State, e: Event): State {
     case 'QUESTION': if (s.phase !== 'calling' || s.dialogue === 3) return s; next = { ...s, dialogue: 3 }; break
     case 'END': if (s.phase !== 'calling') return s; next = { ...s, phase: 'ended' }; break
     case 'FAMILY': if (s.family) return s; next = { ...s, family: true }; break
-    case 'CHECK': if (s.phase !== 'ended') return s; next = { ...s, phase: 'checking' }; break
-    case 'CONFIRM': if (s.phase !== 'checking') return s; next = { ...s, official: true, phase: 'resolved' }; break
+    case 'CHECK': case 'CONFIRM': return s
     case 'RISK': if (!['calling','ended'].includes(s.phase) || s.dialogue < 2 || s.risky) return s; next = { ...s, risky: true, phase: 'ended' }; break
     case 'COMPLETE': if (!['ended', 'resolved'].includes(s.phase)) return s; next = { ...s, phase: 'result', result: evaluate(s) }; break
     default: return s
