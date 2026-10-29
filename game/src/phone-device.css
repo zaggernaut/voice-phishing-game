@@ -38,3 +38,7 @@
 .play-room:has(.device:not([hidden])) .child-hotspot{right:40px}
 .phone-hidden{visibility:hidden;transition:visibility 180ms}.phone-hidden .device{opacity:0;translate:0 45px;pointer-events:none}.phone-visible .device{opacity:1;translate:0 0}.phone-visible .device,.phone-hidden .device{transition:opacity 180ms,translate 180ms}
 @media(prefers-reduced-motion:reduce){.phone-hidden,.phone-visible .device,.phone-hidden .device{transition:none}}
+
+/* Picked-up device leaves the table; keep the room clear during the call. */
+.play-room:has(.phone-visible) .table-phone { visibility: hidden; }
+.play-room:has(.phone-visible) .play-panel:has(.call-room-status) { display: none; }
