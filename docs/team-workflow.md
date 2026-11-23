@@ -1,3 +1,5 @@
+> **11/23부터 Unity로 진행합니다. 지금 규칙은 [CONTRIBUTING.md](../CONTRIBUTING.md)를 보세요.** 아래는 예전 React 시험판(game/) 때 규칙입니다.
+
 # 3인 Feature Branch 협업
 
 main은 실행 가능한 코드만 유지합니다. 직접 push하지 않고 PR로 통합합니다.

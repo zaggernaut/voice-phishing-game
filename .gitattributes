@@ -1,0 +1,58 @@
+# ───── 줄바꿈 ─────
+* text=auto
+*.cs      text eol=lf diff=csharp
+*.md      text eol=lf
+*.json    text eol=lf
+*.py      text eol=lf
+*.sh      text eol=lf
+*.ps1     text eol=crlf
+*.uss     text eol=lf
+*.uxml    text eol=lf
+*.tss     text eol=lf
+*.asmdef  text eol=lf
+*.meta    text eol=lf
+
+# ───── Unity 장면·프리팹: 글자(YAML) 파일이지만 사람이 고치는 파일이 아님 ─────
+# merge=unityyamlmerge : tools/setup-unity-merge.sh(또는 .ps1)를 한 번 돌리면 Unity 의 Smart Merge 로 합친다.
+# linguist-generated : GitHub 화면에서 변경 내용을 접어서 보여 준다.
+*.unity       merge=unityyamlmerge eol=lf linguist-generated
+*.prefab      merge=unityyamlmerge eol=lf linguist-generated
+*.asset       merge=unityyamlmerge eol=lf linguist-generated
+*.mat         merge=unityyamlmerge eol=lf linguist-generated
+*.anim        merge=unityyamlmerge eol=lf linguist-generated
+*.controller  merge=unityyamlmerge eol=lf linguist-generated
+*.overrideController merge=unityyamlmerge eol=lf linguist-generated
+*.physicMaterial merge=unityyamlmerge eol=lf linguist-generated
+*.mask        merge=unityyamlmerge eol=lf linguist-generated
+
+# ───── 큰 파일은 Git LFS 로 (git lfs install 을 한 번 해야 함) ─────
+# 3D
+*.fbx   filter=lfs diff=lfs merge=lfs -text
+*.FBX   filter=lfs diff=lfs merge=lfs -text
+*.obj   filter=lfs diff=lfs merge=lfs -text
+*.glb   filter=lfs diff=lfs merge=lfs -text
+*.gltf  filter=lfs diff=lfs merge=lfs -text
+*.blend filter=lfs diff=lfs merge=lfs -text
+# 이미지
+*.png   filter=lfs diff=lfs merge=lfs -text
+*.jpg   filter=lfs diff=lfs merge=lfs -text
+*.jpeg  filter=lfs diff=lfs merge=lfs -text
+*.tga   filter=lfs diff=lfs merge=lfs -text
+*.psd   filter=lfs diff=lfs merge=lfs -text
+*.exr   filter=lfs diff=lfs merge=lfs -text
+*.hdr   filter=lfs diff=lfs merge=lfs -text
+# 소리·영상
+*.mp3   filter=lfs diff=lfs merge=lfs -text
+*.wav   filter=lfs diff=lfs merge=lfs -text
+*.ogg   filter=lfs diff=lfs merge=lfs -text
+*.mp4   filter=lfs diff=lfs merge=lfs -text
+*.mov   filter=lfs diff=lfs merge=lfs -text
+# 글꼴·문서
+*.ttf   filter=lfs diff=lfs merge=lfs -text
+*.otf   filter=lfs diff=lfs merge=lfs -text
+*.pptx  filter=lfs diff=lfs merge=lfs -text
+*.pdf   filter=lfs diff=lfs merge=lfs -text
+*.zip   filter=lfs diff=lfs merge=lfs -text
+
+# 예외: 게임에 꼭 필요한 작은 글꼴(각 0.5MB)은 LFS 없이 일반 파일로 (LFS 를 안 깔아도 글자가 깨지지 않게)
+unity/Assets/_Project/Resources/Fonts/*.ttf -filter -diff -merge -text

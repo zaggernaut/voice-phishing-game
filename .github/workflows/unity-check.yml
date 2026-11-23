@@ -1,0 +1,24 @@
+name: unity-check
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: meta·대본·금지 파일 검사
+        run: python3 tools/check_project.py
+      - name: script.json 이 대본과 같은지
+        run: |
+          python3 tools/build_script_json.py docs/source/대사대본_v3.1.md
+          git diff --exit-code -- unity/Assets/_Project/Resources/Content/script.json || (echo "script.json 이 대본·content_extra.json 과 달라요. build_script_json.py 를 다시 돌려 커밋하세요." && exit 1)

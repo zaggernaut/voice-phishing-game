@@ -1,0 +1,14 @@
+{
+    "name": "Phishing.Editor",
+    "rootNamespace": "Phishing.EditorTools",
+    "references": ["Phishing.Runtime"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

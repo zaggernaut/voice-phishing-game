@@ -6,3 +6,41 @@ dist/
 *.local
 .DS_Store
 coverage/
+
+# ───── Unity (unity/ 폴더) ─────
+# Unity 가 다시 만드는 폴더·파일은 올리지 않는다
+/unity/[Ll]ibrary/
+/unity/[Tt]emp/
+/unity/[Oo]bj/
+/unity/[Bb]uild/
+/unity/[Bb]uilds/
+/unity/[Ll]ogs/
+/unity/[Uu]ser[Ss]ettings/
+/unity/[Mm]emoryCaptures/
+/unity/[Rr]ecordings/
+/unity/.vs/
+/unity/.vscode/
+/unity/.idea/
+/unity/*.csproj
+/unity/*.sln
+/unity/*.slnx
+/unity/*.unityproj
+/unity/*.pidb
+/unity/*.booproj
+/unity/*.user
+/unity/*.userprefs
+/unity/*.suo
+/unity/*.tmp
+/unity/*.pdb
+/unity/*.mdb
+/unity/sysinfo.txt
+/unity/crashlytics-build.properties
+/unity/Assets/AssetStoreTools*
+/unity/Assets/Plugins/Editor/JetBrains*
+*.apk
+*.aab
+*.unitypackage
+# 녹화 원본·개인 실험 파일
+/unity/Assets/_Project/Scenes/Sandbox_*.unity.bak
+*.blend1
+*.blend2
