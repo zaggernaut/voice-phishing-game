@@ -1,0 +1,5 @@
+NotoSansKR-Medium.ttf / NotoSansKR-Bold.ttf
+- Noto Sans KR (google/fonts, ofl/notosanskr) 을 굵기 500/700 으로 고정하고 이 게임에서 쓰는 글자만 남긴 판입니다.
+- 기호 ↺ 는 Noto Sans Math, ✕ ⠿ 는 Noto Sans Symbols 2 에서 가져왔습니다.
+- 모두 SIL Open Font License 1.1 (https://openfontlicense.org) 을 따릅니다.
+- 만드는 방법: tools/make_fonts.py

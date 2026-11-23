@@ -1,0 +1,13 @@
+# 폴더 주인. PR 에서 이 폴더가 바뀌면 주인에게 리뷰 요청이 갑니다.
+# 강주희·이지원의 GitHub 아이디가 정해지면 아래 주석(#)을 풀고 @아이디 를 넣어 주세요.
+*                                          @zaggernaut
+/unity/Assets/_Project/Scenes/             @zaggernaut
+/unity/Assets/_Project/Scripts/Core/       @zaggernaut
+/unity/ProjectSettings/                    @zaggernaut
+/unity/Packages/                           @zaggernaut
+# /unity/Assets/_Project/Art/               @강주희아이디
+# /unity/Assets/_Project/Resources/Stage/   @강주희아이디
+# /unity/Assets/_Project/Scripts/Stage/     @강주희아이디
+# /unity/Assets/_Project/Resources/Audio/   @이지원아이디
+# /unity/Assets/_Project/Scripts/Content/   @이지원아이디
+# /tools/content_extra.json                 @이지원아이디

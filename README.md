@@ -1,38 +1,36 @@
-# AI 음성 기반 보이스피싱 예방 시리어스 게임
+# 누가 사기꾼일까? — 어르신 보이스피싱 예방 게임
 
-3인 캡스톤 팀의 PC 웹 게임. 현재는 실행 환경만 제공하며 실제 게임 화면은 구현하지 않았습니다.
+같은 직업 다섯 명이 한 마디씩 전화를 겁니다. 그중 한 명이 사기꾼입니다.
+다 듣고 사기꾼을 고르면 「위험했던 한 마디」와 해설이 나오고, 3라운드 뒤에는 「이미 속았다면」 할 일을 순서대로 맞춥니다.
 
-## 시작
-Node.js 22.22.3 이상(22 계열 권장), npm, Git이 필요합니다.
-저장소 소유자가 Settings → Collaborators에서 팀원을 초대한 뒤 각자 초대를 수락합니다.
+- 엔진: **Unity 6 (6000.0 LTS)**, 휴대폰 가로 화면 WebGL, 데모 영상은 PC 녹화
+- 프로젝트 위치: [`unity/`](unity) — Unity Hub에서 이 폴더를 엽니다
+- 처음 왔다면: **[CONTRIBUTING.md](CONTRIBUTING.md)** → **[TASKS.md](TASKS.md)**(누가 무엇을)
+- AI 작업 규칙: [CLAUDE.md](CLAUDE.md) · 화면 44개와 코드 위치: [docs/screens.md](docs/screens.md) · 결정 기록: [docs/decisions.md](docs/decisions.md)
 
-```sh
-git clone https://github.com/zaggernaut/voice-phishing-game.git
-cd voice-phishing-game
-nvm use
-cd game
-npm ci
-npm run dev
+## 구조
+
+```
+unity/Assets/_Project/
+  Scripts/Core/      연결부(IStage·IVoice·IContent), 섞기, 채점, 시간 규칙, 가짜 무대·음성   (승재)
+  Scripts/Flow/      GameRoot(시작점), GameFlow(화면 흐름)                                  (승재)
+  Scripts/UI/        화면 코드(UI Toolkit, C#)                                             (승재)
+  Scripts/Stage/     StageView: 캐릭터 프리팹·애니메이터 연결                                (강주희)
+  Scripts/Content/   ContentDB(대본), VoicePlayer(음성)                                    (이지원)
+  Scripts/Editor/    상단 메뉴 「누가 사기꾼」                                               (승재)
+  Scripts/Tests/     EditMode 테스트                                                       (모두)
+  Resources/Content/script.json   대본 데이터(자동 생성)
+  Resources/Audio/   mp3                                                                   (이지원)
+  Resources/Stage/   Char_{테마}.prefab, Room.prefab                                        (강주희)
+  Resources/Fonts/   Noto Sans KR (쓰는 글자만)
+tools/               대본 → json, 글꼴 줄이기, 검사, Smart Merge 연결
+docs/                화면 표, 결정 기록, 대본 원본
+game/                예전 React 시험판(더 이상 쓰지 않음)
 ```
 
-터미널에 표시된 로컬 주소를 브라우저에서 엽니다.
-검증: `npm run lint`, `npm run build`. 빌드 확인: `npm run preview`.
-nvm을 쓰지 않으면 해당 Node 버전을 직접 설치합니다.
+## 지금 되는 것
 
-## 구조와 기술
-React + TypeScript + Vite. 고정 시점 배경과 클릭 UI에 적합합니다.
-3D 이동이나 복잡한 물리 구현이 필요해지면 게임 엔진을 별도 검토합니다.
-추가 라우팅·전역 상태 라이브러리는 아직 도입하지 않습니다.
+에셋 없이도 처음(L-0)부터 테마 결과(G-e)까지 44개 화면이 모두 돕니다. 캐릭터는 캡슐, 음성은 자막 시간 기다림으로 대신하고,
+`Resources/Stage/Char_pros.prefab`이나 `Resources/Audio/pros_r1_s1.mp3`를 넣으면 그 부분만 진짜로 바뀝니다.
 
-- game/src/screens/: main-menu, stage-select(A), quest-intro, living-room(B)
-- game/src/components/: 공통 UI(C)
-- game/src/assets/: 번들에 포함할 이미지와 Figma 내보내기
-- game/src/data/: 스테이지·퀘스트 데이터
-- game/src/state/: 향후 화면 전환·게임 상태(C)
-- prototype/: 실험 공간, 현재 실행 프로젝트 없음
-- docs/: 디자인·범위·협업 규칙
-- .github/: PR 양식 및 자동 lint/build
-
-상세 규칙은 [협업 안내](docs/team-workflow.md), [범위와 디자인](docs/README.md)을 참고합니다.
-환경 설정 예시는 game/.env.example이며 필요한 경우 .env.local로 복사합니다.
-VITE_ 환경 변수는 공개됩니다. ElevenLabs 키는 향후 서버에서만 보관하며 이 프로젝트에 넣지 않습니다.
+시연용 단축키(PC): `F1` 대본 순서 고정 + 테마 화면에서 `1·2·3`으로 시작 라운드, `F2` 음성 실패(B-4) 흉내, `N` 지금 음성 건너뛰기.
