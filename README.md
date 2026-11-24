@@ -3,7 +3,7 @@
 같은 직업 다섯 명이 한 마디씩 전화를 겁니다. 그중 한 명이 사기꾼입니다.
 다 듣고 사기꾼을 고르면 「위험했던 한 마디」와 해설이 나오고, 3라운드 뒤에는 「이미 속았다면」 할 일을 순서대로 맞춥니다.
 
-- 엔진: **Unity 6 (6000.0 LTS)**, 휴대폰 가로 화면 WebGL, 데모 영상은 PC 녹화
+- 엔진: **Unity 6000.6.10f1** (팀 전원 같은 버전), 휴대폰 가로 화면 WebGL, 데모 영상은 PC 녹화
 - 프로젝트 위치: [`unity/`](unity) — Unity Hub에서 이 폴더를 엽니다
 - 처음 왔다면: **[CONTRIBUTING.md](CONTRIBUTING.md)** → **[TASKS.md](TASKS.md)**(누가 무엇을)
 - AI 작업 규칙: [CLAUDE.md](CLAUDE.md) · 화면 44개와 코드 위치: [docs/screens.md](docs/screens.md) · 결정 기록: [docs/decisions.md](docs/decisions.md)

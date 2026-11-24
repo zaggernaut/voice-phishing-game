@@ -19,7 +19,7 @@ Cursor를 쓰면 같은 내용을 `AGENTS.md`로도 둔다. 사람이 읽어도 
 
 | 용도 | 쓰는 것 |
 | --- | --- |
-| Unity | 6000.0.x LTS (`unity/ProjectSettings/ProjectVersion.txt`의 버전 그대로), 내장 렌더 파이프라인(Built-in) |
+| Unity | **6000.6.10f1** (`unity/ProjectSettings/ProjectVersion.txt`의 버전 그대로, 팀 전원 같은 버전), 내장 렌더 파이프라인(Built-in) |
 | 화면(UI) | **UI Toolkit을 C# 코드로** 만든다(`Scripts/UI/`, 색·크기는 `Ui.cs`, 문구는 `Txt`). UXML·uGUI(Canvas) 쓰지 않음 |
 | 화면 흐름 | C# 상태 기계 하나 (`Scripts/Flow/GameFlow.cs`). enum 상태 + `GoTo(state)` |
 | 비동기 | 코루틴 또는 `Awaitable` (Unity 6 기본) |
