@@ -89,7 +89,7 @@ namespace Phishing.UI
             banner.style.alignItems = Align.Center;
             banner.pickingMode = PickingMode.Ignore;
             bannerBig = Ui.Text("", 110, Ui.Ink, true);
-            bannerSmall = Ui.Text("", Ui.Body, Ui.Ink);
+            bannerSmall = Ui.Words(Ui.Text("", Ui.Body, Ui.Ink));
             bannerSmall.style.marginTop = 20;
             banner.Add(bannerBig);
             banner.Add(bannerSmall);
@@ -111,7 +111,7 @@ namespace Phishing.UI
             speakerLabel = Ui.Text("", Ui.Small, Ui.Yellow, true);
             speakerLabel.style.unityTextAlign = TextAnchor.MiddleLeft;
             speakerLabel.style.marginBottom = 8;
-            subtitleLabel = Ui.Text("", Ui.Subtitle, Ui.Paper);
+            subtitleLabel = Ui.Words(Ui.Text("", Ui.Subtitle, Ui.Paper));
             subtitleLabel.style.unityTextAlign = TextAnchor.MiddleLeft;
             textCol.Add(speakerLabel);
             textCol.Add(subtitleLabel);
@@ -157,7 +157,7 @@ namespace Phishing.UI
             Ui.Show(banner, any);
             bannerBig.text = big ?? "";
             Ui.Show(bannerBig, !string.IsNullOrEmpty(big));
-            bannerSmall.text = small ?? "";
+            Ui.SetText(bannerSmall, small);
             Ui.Show(bannerSmall, !string.IsNullOrEmpty(small));
         }
 
@@ -192,8 +192,8 @@ namespace Phishing.UI
             subtitleBox.style.paddingBottom = atTop ? 16f : 28f;
             speakerLabel.text = speaker ?? "";
             Ui.Show(speakerLabel, !string.IsNullOrEmpty(speaker));
-            subtitleLabel.text = text ?? "";
             subtitleLabel.style.fontSize = big ? 84 : (mode == SubMode.Choose || mode == SubMode.Message ? Ui.Body : Ui.Subtitle);
+            Ui.SetText(subtitleLabel, text);
             subtitleLabel.style.unityTextAlign = mode == SubMode.Message ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft;
             Ui.Show(speakControls, mode == SubMode.Speaking);
             Ui.Show(confirmButton, mode == SubMode.Choose);

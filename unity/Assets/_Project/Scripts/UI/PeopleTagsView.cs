@@ -78,7 +78,7 @@ namespace Phishing.UI
                 verdictChip[i] = Chip(Ui.Green, Ui.Paper);
                 col.Add(verdictChip[i]);
 
-                lineText[i] = Ui.Text("", 26, Ui.Ink);
+                lineText[i] = Ui.Words(Ui.Text("", 30, Ui.Ink));
                 lineText[i].style.backgroundColor = new Color(1f, 1f, 1f, 0.94f);
                 Ui.Radius(lineText[i], 16); Ui.Pad(lineText[i], 10, 12);
                 lineText[i].style.marginTop = 8;
@@ -113,7 +113,7 @@ namespace Phishing.UI
 
         public void SetLines(string[] texts)
         {
-            for (int i = 0; i < 5; i++) lineText[i].text = texts[i];
+            for (int i = 0; i < 5; i++) Ui.SetText(lineText[i], texts[i]);
         }
 
         public void SetMode(Mode m)

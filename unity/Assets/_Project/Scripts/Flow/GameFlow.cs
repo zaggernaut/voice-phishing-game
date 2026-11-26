@@ -254,8 +254,8 @@ namespace Phishing
             int pick = picked ?? -1;
             bool ok = session.Judge(pick, scamSlot);
             stage.Reveal(scamSlot, pick);
-            ui.Tags.ShowVerdict(scamSlot, Job);
-            ui.Tags.SetPicked(pick);
+            // 채점은 무대를 가리는 전체 화면(RoundResultView)으로 보여 준다. 무대 위 이름표는 숨긴다.
+            ui.Tags.SetMode(PeopleTagsView.Mode.Hidden);
             ui.Hud.SetSubtitle(HudView.SubMode.Hidden, null, null);
             Enter(GameState.Result);
             var scamLine = LineAt(scamSlot);

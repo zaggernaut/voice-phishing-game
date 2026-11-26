@@ -35,6 +35,8 @@ namespace Phishing
             if (Instance != null && Instance != this) { Destroy(gameObject); return; }
             Instance = this;
             Application.targetFrameRate = 60;
+            // 화질: 캡슐·방 가장자리의 계단 현상을 줄인다(WebGL 기본 품질 단계는 계단 다듬기가 꺼져 있음).
+            QualitySettings.antiAliasing = 4;
 
             cam = SetupCamera();
             Content = ContentDB.LoadFromResources();

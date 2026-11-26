@@ -8,11 +8,14 @@ namespace Phishing.UI
     /// 어르신 기준: 자막 72px, 본문 56px 이상, 버튼 높이 140px 이상, 정답·오답은 색 + ○·×.</summary>
     public static class Ui
     {
-        public const int Subtitle = 72;
-        public const int Body = 56;
+        // 글자 크기 단계(1920×1080 기준). 한 화면에 쓰는 크기를 이 단계로만 고른다.
+        public const int Display = 120;   // 첫 화면 제목
+        public const int Headline = 88;   // 화면의 큰 결과·질문
+        public const int Subtitle = 72;   // 자막, 강조 문장
+        public const int Body = 56;       // 본문, 버튼
+        public const int Small = 44;      // 보조 설명, 이름표, 윗줄 (본문보다 덜 중요한 글)
+        public const int Tiny = 36;       // 작은 표(칩). 이보다 작은 글자는 쓰지 않는다
         public const int Title = 96;
-        public const int Small = 40;
-        public const int Tiny = 30;
         public const int ButtonHeight = 140;
 
         public static readonly Color Ink = new Color32(0x1A, 0x1A, 0x1A, 0xFF);
@@ -65,8 +68,100 @@ namespace Phishing.UI
             l.style.paddingLeft = 0; l.style.paddingRight = 0; l.style.paddingTop = 0; l.style.paddingBottom = 0;
             ApplyFont(l, isBold);
             if (isBold) l.style.unityFontStyleAndWeight = hasFont ? FontStyle.Normal : FontStyle.Bold;
+            // 큰 굵은 글씨는 한글 글자 사이가 벌어져 보여서 조금 좁힌다. 본문은 그대로 둔다.
+            if (isBold && size >= Subtitle) l.style.letterSpacing = -1.5f;
+            else if (isBold && size >= Body) l.style.letterSpacing = -0.5f;
             return l;
         }
+
+        // ───────── 한국어 줄바꿈 ─────────
+        // UI Toolkit 은 한글을 글자 단위로 꺾어서 「지정 계 / 좌로」처럼 낱말이 잘린다.
+        // Words() 를 붙인 글상자는 띄어쓰기에서만 줄을 바꾼다(낱말 하나가 한 줄보다 길 때만 글자 단위).
+        // 글을 바꿀 때는 label.text 대신 Ui.SetText(label, 글) 을 쓴다.
+
+        sealed class WrapInfo { public string Raw; public float LastWidth = -1f; }
+
+        /// <summary>띄어쓰기에서만 줄을 바꾸는 글상자로 만든다. 폭은 부모 칸의 폭을 따른다.</summary>
+        public static Label Words(Label l)
+        {
+            if (l.userData is WrapInfo) return l;
+            l.userData = new WrapInfo { Raw = l.text };
+            l.RegisterCallback<GeometryChangedEvent>(_ => Rewrap(l, false));
+            return l;
+        }
+
+        /// <summary>글 바꾸기. Words() 를 붙인 글상자는 줄바꿈을 다시 계산한다.</summary>
+        public static void SetText(Label l, string text)
+        {
+            text = text ?? "";
+            if (l.userData is WrapInfo w)
+            {
+                w.Raw = text;
+                l.text = text;
+                Rewrap(l, true);
+                // 글자 크기를 같이 바꾼 경우 다음 프레임에 새 크기로 한 번 더 맞춘다.
+                l.schedule.Execute(() => Rewrap(l, true));
+            }
+            else l.text = text;
+        }
+
+        static void Rewrap(Label l, bool force)
+        {
+            if (!(l.userData is WrapInfo w) || string.IsNullOrEmpty(w.Raw) || l.panel == null) return;
+            var box = l.parent;
+            if (box == null) return;
+            float width = box.contentRect.width;
+            // 가로줄 안에 있으면 옆 칸(아이콘 등)이 차지한 폭을 뺀다.
+            if (box.resolvedStyle.flexDirection == FlexDirection.Row || box.resolvedStyle.flexDirection == FlexDirection.RowReverse)
+            {
+                foreach (var sib in box.Children())
+                {
+                    if (sib == l || sib.resolvedStyle.display == DisplayStyle.None || sib.resolvedStyle.position == Position.Absolute) continue;
+                    width -= sib.layout.width + sib.resolvedStyle.marginLeft + sib.resolvedStyle.marginRight;
+                }
+            }
+            var mw = l.resolvedStyle.maxWidth;
+            if (mw.keyword == StyleKeyword.Undefined && mw.value > 0f) width = Mathf.Min(width, mw.value);
+            width -= l.resolvedStyle.marginLeft + l.resolvedStyle.marginRight + l.resolvedStyle.paddingLeft + l.resolvedStyle.paddingRight
+                     + l.resolvedStyle.borderLeftWidth + l.resolvedStyle.borderRightWidth;
+            if (float.IsNaN(width) || width < 10f) return;
+            if (!force && Mathf.Abs(width - w.LastWidth) < 0.5f) return;
+            w.LastWidth = width;
+            string wrapped = BreakAtSpaces(l, w.Raw, width + 0.5f);
+            if (wrapped != l.text) l.text = wrapped;
+        }
+
+        static string BreakAtSpaces(Label l, string raw, float width)
+        {
+            var sb = new System.Text.StringBuilder(raw.Length + 8);
+            var paragraphs = raw.Split('\n');
+            for (int p = 0; p < paragraphs.Length; p++)
+            {
+                if (p > 0) sb.Append('\n');
+                var words = paragraphs[p].Split(' ');
+                string line = "";
+                bool firstLine = true;
+                foreach (var word in words)
+                {
+                    if (word.Length == 0) continue;
+                    string candidate = line.Length == 0 ? word : line + " " + word;
+                    if (line.Length > 0 && Measure(l, candidate) > width)
+                    {
+                        if (!firstLine) sb.Append('\n');
+                        sb.Append(line);
+                        firstLine = false;
+                        line = word;
+                    }
+                    else line = candidate;
+                }
+                if (!firstLine) sb.Append('\n');
+                sb.Append(line);
+            }
+            return sb.ToString();
+        }
+
+        static float Measure(Label l, string s) =>
+            l.MeasureTextSize(s, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x;
 
         public enum Kind { Primary, Secondary, Danger, Ghost }
 

@@ -62,9 +62,9 @@ namespace Phishing.UI
             Root = Ui.Box("S01");
             Ui.Fill(Root); Ui.Center(Root);
             Root.style.backgroundColor = new Color(Ui.Cream.r, Ui.Cream.g, Ui.Cream.b, 0.94f);
-            Root.Add(Ui.Text(Txt.GameTitle, 140, Ui.Ink, true));
+            Root.Add(Ui.Text(Txt.GameTitle, Ui.Display + 20, Ui.Ink, true));
             Root.Add(Ui.Gap(36));
-            Root.Add(Ui.Text(Txt.Goal, Ui.Body, Ui.Ink));
+            Root.Add(Ui.Text(Txt.Goal, Ui.Subtitle - 8, Ui.Ink));
             Root.Add(Ui.Gap(90));
             Root.Add(Ui.Btn(Txt.Start, () => StartPressed?.Invoke(), Ui.Kind.Primary, 72, 520, 170));
         }
@@ -106,7 +106,7 @@ namespace Phishing.UI
             Root.Add(top);
 
             Root.Add(Ui.Gap(20));
-            Root.Add(Ui.Text(Txt.ThemeQuestion, 80, Ui.Ink, true));
+            Root.Add(Ui.Text(Txt.ThemeQuestion, Ui.Headline, Ui.Ink, true));
             Root.Add(Ui.Gap(50));
 
             var row = Ui.Row();
@@ -122,9 +122,9 @@ namespace Phishing.UI
                 var check = Ui.Text("✓", 64, Ui.Blue, true);
                 check.style.position = Position.Absolute; check.style.top = 12; check.style.right = 22;
                 card.Add(check);
-                card.Add(Ui.Text(t.name, 54, Ui.Ink, true));
-                card.Add(Ui.Gap(24));
-                card.Add(Ui.Text(t.summary, Ui.Tiny + 6, Ui.Gray));
+                card.Add(Ui.Text(t.name, Ui.Body, Ui.Ink, true));
+                card.Add(Ui.Gap(20));
+                card.Add(Ui.Words(Ui.Text(t.summary, Ui.Small, Ui.Gray)));
                 card.Add(Ui.Gap(30));
                 var badge = Ui.Text("", Ui.Tiny + 4, Ui.Paper, true);
                 badge.style.backgroundColor = Ui.Green;
@@ -177,7 +177,7 @@ namespace Phishing.UI
             Pause = Ui.Box("B-3");
             Ui.Fill(Pause); Ui.Center(Pause);
             Pause.style.backgroundColor = Ui.Dim;
-            Pause.Add(Ui.Text(Txt.Paused, 88, Ui.Paper, true));
+            Pause.Add(Ui.Text(Txt.Paused, Ui.Headline, Ui.Paper, true));
             Pause.Add(Ui.Gap(60));
             Pause.Add(Ui.Btn(Txt.Continue, () => ResumePressed?.Invoke(), Ui.Kind.Primary, 64, 520, 160));
 
@@ -186,7 +186,7 @@ namespace Phishing.UI
             Quit.style.backgroundColor = Ui.Dim;
             var dlg = Ui.Card(Ui.Paper, 40, 60, 80);
             dlg.style.alignItems = Align.Center;
-            dlg.Add(Ui.Text(Txt.QuitAsk, 72, Ui.Ink, true));
+            dlg.Add(Ui.Text(Txt.QuitAsk, Ui.Subtitle, Ui.Ink, true));
             dlg.Add(Ui.Gap(24));
             dlg.Add(Ui.Text(Txt.QuitNote, Ui.Small + 4, Ui.Gray));
             dlg.Add(Ui.Gap(50));

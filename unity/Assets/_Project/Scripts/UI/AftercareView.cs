@@ -61,12 +61,13 @@ namespace Phishing.UI
             Ui.Center(intro);
             intro.Add(Ui.Text(Txt.RoundsDone, 88, Ui.Ink, true));
             intro.Add(Ui.Gap(20));
-            intro.Add(Ui.Text(Txt.LetsPretend, Ui.Body, Ui.Ink));
+            intro.Add(Ui.Text(Txt.LetsPretend, Ui.Subtitle - 8, Ui.Ink));
             intro.Add(Ui.Gap(40));
-            introSituation = Ui.Text("", 72, Ui.Red, true);
+            introSituation = Ui.Words(Ui.Text("", Ui.Subtitle, Ui.Red, true));
+            introSituation.style.maxWidth = 1600;
             intro.Add(introSituation);
             intro.Add(Ui.Gap(30));
-            intro.Add(Ui.Text(Txt.HowToOrder, Ui.Small, Ui.Gray));
+            intro.Add(Ui.Words(Ui.Text(Txt.HowToOrder, Ui.Small, Ui.Gray)));
             intro.Add(Ui.Gap(50));
             intro.Add(Ui.Btn(Txt.StartTheme, () => StartPressed?.Invoke(), Ui.Kind.Primary, 64, 520, 160));
             Root.Add(intro);
@@ -75,7 +76,7 @@ namespace Phishing.UI
             board = Ui.Box("H-1");
             board.style.flexGrow = 1;
             board.style.alignItems = Align.Center;
-            boardTitle = Ui.Text("", 50, Ui.Ink, true);
+            boardTitle = Ui.Words(Ui.Text("", Ui.Body, Ui.Ink, true));
             boardTitle.style.maxWidth = 1700;
             board.Add(boardTitle);
             board.Add(Ui.Gap(20));
@@ -120,7 +121,7 @@ namespace Phishing.UI
                 grip.style.marginRight = 12;
                 grip.pickingMode = PickingMode.Ignore;
                 e.Add(grip);
-                cardLabels[c] = Ui.Text("", 44, Ui.Ink, true);
+                cardLabels[c] = Ui.Words(Ui.Text("", Ui.Small, Ui.Ink, true));
                 cardLabels[c].style.flexShrink = 1;
                 cardLabels[c].pickingMode = PickingMode.Ignore;
                 e.Add(cardLabels[c]);
@@ -151,7 +152,7 @@ namespace Phishing.UI
             resultLists.style.alignItems = Align.FlexStart;
             result.Add(resultLists);
             result.Add(Ui.Gap(30));
-            resultNote = Ui.Text(Txt.OrderRemember, Ui.Body, Ui.Ink);
+            resultNote = Ui.Text(Txt.OrderRemember, Ui.Body, Ui.Ink, true);
             result.Add(resultNote);
             result.Add(Ui.Gap(40));
             result.Add(Ui.Btn(Txt.Next, () => NextPressed?.Invoke(), Ui.Kind.Primary, 64, 420, 160));
@@ -172,7 +173,7 @@ namespace Phishing.UI
         // ───────── H-0 ─────────
         public void ShowIntro(string situation)
         {
-            introSituation.text = situation;
+            Ui.SetText(introSituation, situation);
             ShowPart(0);
         }
 
@@ -180,12 +181,12 @@ namespace Phishing.UI
         public void StartBoard(string situation, List<string> correctOrderCards, int[] hand)
         {
             cardTexts = correctOrderCards;
-            boardTitle.text = situation + Txt.OrderSuffix;
+            Ui.SetText(boardTitle, situation + Txt.OrderSuffix);
             for (int k = 0; k < 3; k++)
             {
                 int card = hand[k];
                 cardHome[card] = k;
-                cardLabels[card].text = correctOrderCards[card];
+                Ui.SetText(cardLabels[card], correctOrderCards[card]);
             }
             ResetAllSilently();
             ShowPart(1);
@@ -393,10 +394,11 @@ namespace Phishing.UI
             for (int i = 0; i < order.Length; i++)
             {
                 string text = order[i] >= 0 && order[i] < cardTexts.Count ? cardTexts[order[i]] : "-";
-                var l = Ui.Text($"{i + 1}. {text}", 42, Ui.Ink);
+                var l = Ui.Words(Ui.Text("", Ui.Small + 4, Ui.Ink));
                 l.style.unityTextAlign = TextAnchor.MiddleLeft;
-                l.style.marginTop = 12;
+                l.style.marginTop = 14;
                 box.Add(l);
+                Ui.SetText(l, $"{i + 1}. {text}");
             }
             return box;
         }
