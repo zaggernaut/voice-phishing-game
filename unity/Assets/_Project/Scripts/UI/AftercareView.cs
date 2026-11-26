@@ -18,8 +18,8 @@ namespace Phishing.UI
         public event Action Touched;
 
         const float BoardW = 1680f, BoardH = 620f;
-        const float CardW = 500f, CardH = 230f;
-        const float SlotY = 20f, HomeY = 360f;
+        const float CardW = 520f, CardH = 260f;
+        const float SlotY = 20f, HomeY = 330f;
         const float DragThreshold = 14f;
 
         readonly VisualElement intro, board, result;
@@ -117,8 +117,8 @@ namespace Phishing.UI
                 Ui.Border(e, 5, Ui.Blue);
                 Ui.Center(e, FlexDirection.Row);
                 Ui.Pad(e, 16, 24);
-                var grip = Ui.Text("⠿", 48, Ui.Gray);
-                grip.style.marginRight = 12;
+                var grip = Ui.Text("⠿", 36, Ui.Gray);
+                grip.style.marginRight = 8;
                 grip.pickingMode = PickingMode.Ignore;
                 e.Add(grip);
                 cardLabels[c] = Ui.Words(Ui.Text("", Ui.Small, Ui.Ink, true));
@@ -161,7 +161,7 @@ namespace Phishing.UI
             ShowPart(0);
         }
 
-        static float SlotX(int i) => 40f + i * (CardW + 40f);
+        static float SlotX(int i) => 20f + i * (CardW + 40f);
 
         void ShowPart(int part)
         {
@@ -186,6 +186,8 @@ namespace Phishing.UI
             {
                 int card = hand[k];
                 cardHome[card] = k;
+                // 긴 카드(「금감원 개인정보노출자 사고예방시스템에 등록」 23자)는 4줄이 되어 칸을 넘으므로 글자를 한 단계 줄인다.
+                cardLabels[card].style.fontSize = Ui.F(correctOrderCards[card].Length > 18 ? Ui.Tiny + 4 : Ui.Small);
                 Ui.SetText(cardLabels[card], correctOrderCards[card]);
             }
             ResetAllSilently();
