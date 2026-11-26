@@ -25,7 +25,7 @@ namespace Phishing
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void AutoBoot()
         {
-            if (FindFirstObjectByType<GameRoot>() != null) return;
+            if (FindAnyObjectByType<GameRoot>() != null) return;
             if (GameObject.Find("NoGameRoot") != null) return;
             new GameObject("GameRoot").AddComponent<GameRoot>();
         }
@@ -80,7 +80,7 @@ namespace Phishing
                 c = go.AddComponent<Camera>();
                 go.AddComponent<AudioListener>();
             }
-            if (FindFirstObjectByType<AudioListener>() == null) c.gameObject.AddComponent<AudioListener>();
+            if (FindAnyObjectByType<AudioListener>() == null) c.gameObject.AddComponent<AudioListener>();
             // 1920×1080 기준: 머리 ≈ 330px, 발 ≈ 630px, 한 사람 간격 ≈ 315px.
             // 위 0~330 = 윗줄·고르기 안내, 발 아래 630~1080 = 이름표·자막. 캐릭터가 바뀌면 이 두 줄만 조정.
             c.transform.position = new Vector3(0f, 1.6f, -10.4f);

@@ -223,7 +223,7 @@ namespace Phishing.Core.Mocks
             panel.transform.SetParent(doorHinge, false);
             panel.transform.localPosition = new Vector3(0.7f, 1.1f, 0f);
 
-            if (FindFirstObjectByType<Light>() == null)
+            if (FindAnyObjectByType<Light>() == null)
             {
                 var light = new GameObject("Sun").AddComponent<Light>();
                 light.type = LightType.Directional;

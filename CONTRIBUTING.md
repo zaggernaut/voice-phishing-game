@@ -5,9 +5,8 @@
 
 ## 처음 한 번 (30분)
 
-1. **Unity Hub** 설치 → Installs → Install Editor → **Unity 6 (6000.0 LTS)** 중 `unity/ProjectSettings/ProjectVersion.txt`에 적힌 버전.
+1. **Unity Hub** 설치 → 로그인(Personal 무료 라이선스) → Installs → Install Editor → **Unity 6000.6.10f1** (`unity/ProjectSettings/ProjectVersion.txt`에 적힌 버전과 같아야 함. 목록에 없으면 Archive 탭 또는 https://unity.com/releases/editor/archive 에서 6000.6.10f1).
    - 모듈은 **Web Build Support** 하나만 체크 (휴대폰 빌드는 승재만, Android Build Support는 선택)
-   - 아직 ProjectVersion.txt가 없으면(승재가 처음 설정 전) 6000.0 LTS 최신으로 설치
 2. **Git LFS** 설치: https://git-lfs.com → 터미널(또는 Git Bash)에서 `git lfs install`
 3. 저장소 받기
    ```sh
