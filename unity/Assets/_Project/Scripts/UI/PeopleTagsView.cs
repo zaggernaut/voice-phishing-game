@@ -20,6 +20,7 @@ namespace Phishing.UI
 
         const float ColumnWidth = 300f;
         const float VerdictHeight = 150f;
+        const float NamesHeight = 84f;
         const float CharacterHeight = 2.1f;
 
         readonly VisualElement[] columns = new VisualElement[5];
@@ -63,6 +64,7 @@ namespace Phishing.UI
                 phones[i].style.marginRight = 10;
                 nameRow.Add(phones[i]);
                 names[i] = Ui.Text("", Ui.Small, Ui.Ink, true);
+                names[i].style.whiteSpace = WhiteSpace.NoWrap;
                 names[i].style.backgroundColor = Ui.Paper;
                 Ui.Radius(names[i], 22); Ui.Pad(names[i], 8, 22);
                 Ui.Border(names[i], 4, Ui.Paper);
@@ -78,7 +80,7 @@ namespace Phishing.UI
                 verdictChip[i] = Chip(Ui.Green, Ui.Paper);
                 col.Add(verdictChip[i]);
 
-                lineText[i] = Ui.Text("", 26, Ui.Ink);
+                lineText[i] = Ui.Words(Ui.Text("", 30, Ui.Ink));
                 lineText[i].style.backgroundColor = new Color(1f, 1f, 1f, 0.94f);
                 Ui.Radius(lineText[i], 16); Ui.Pad(lineText[i], 10, 12);
                 lineText[i].style.marginTop = 8;
@@ -87,8 +89,9 @@ namespace Phishing.UI
                 lineText[i].style.marginLeft = 6; lineText[i].style.marginRight = 6;
                 col.Add(lineText[i]);
 
-                replay[i] = Ui.Btn(Txt.ReplayOne, () => ReplayPressed?.Invoke(slot), Ui.Kind.Secondary, Ui.Tiny, 240, 90);
-                replay[i].style.marginTop = 8;
+                replay[i] = Ui.Btn(Txt.ReplayOne, () => ReplayPressed?.Invoke(slot), Ui.Kind.Secondary, Ui.Small, 280, Ui.ButtonHeight - 20);
+                replay[i].style.marginTop = 12;
+                replay[i].style.paddingLeft = 20; replay[i].style.paddingRight = 20;
                 col.Add(replay[i]);
 
                 columns[i] = col;
@@ -108,12 +111,21 @@ namespace Phishing.UI
 
         public void SetNames(string job)
         {
-            for (int i = 0; i < 5; i++) names[i].text = Txt.Person(job, i);
+            // 「공공기관 직원 1」처럼 긴 이름표가 두 줄로 꺾이거나 옆 사람과 겹치지 않게 길이에 따라 글자를 줄인다(최소 36px).
+            int len = Txt.Person(job, 0).Length;
+            int size = len >= 9 ? Ui.Tiny : len >= 8 ? 40 : Ui.Small;
+            for (int i = 0; i < 5; i++)
+            {
+                names[i].text = Txt.Person(job, i);
+                names[i].style.fontSize = Ui.F(size);
+                names[i].style.paddingLeft = len >= 8 ? 14 : 22;
+                names[i].style.paddingRight = len >= 8 ? 14 : 22;
+            }
         }
 
         public void SetLines(string[] texts)
         {
-            for (int i = 0; i < 5; i++) lineText[i].text = texts[i];
+            for (int i = 0; i < 5; i++) Ui.SetText(lineText[i], texts[i]);
         }
 
         public void SetMode(Mode m)
@@ -125,7 +137,7 @@ namespace Phishing.UI
                 bool choose = m == Mode.Choose;
                 columns[i].pickingMode = choose ? PickingMode.Position : PickingMode.Ignore;
                 hits[i].pickingMode = choose ? PickingMode.Position : PickingMode.Ignore;
-                Ui.Show(lineText[i], choose);
+                Ui.Show(lineText[i], false); // 11-26: 고르기 화면 발밑 대사는 없애고 [다시 듣기]만 남김
                 Ui.Show(replay[i], choose);
                 Ui.Show(verdictChip[i], m == Mode.Verdict);
                 Ui.Show(phones[i], false);
@@ -192,8 +204,11 @@ namespace Phishing.UI
                 Vector2 p = RuntimePanelUtils.CameraTransformWorldToPanel(Root.panel, feet, cam);
                 Vector2 head = RuntimePanelUtils.CameraTransformWorldToPanel(Root.panel, feet + Vector3.up * CharacterHeight, cam);
                 columns[i].style.left = p.x - ColumnWidth / 2f;
-                // 채점 화면에서는 아래쪽을 채점 판이 쓰므로 이름표를 머리 위로 올린다.
-                columns[i].style.top = mode == Mode.Verdict ? head.y - VerdictHeight : p.y + 6f;
+                // 발언 중(Names)에는 아래쪽을 자막 상자가 쓰므로 이름표를 머리 위에 둔다.
+                // 고르기(Choose)에서는 자막 상자가 위로 올라가고 발밑에 대사를 보여 주므로 발밑에 둔다.
+                columns[i].style.top = mode == Mode.Choose ? p.y + 6f
+                                     : mode == Mode.Verdict ? head.y - VerdictHeight
+                                     : head.y - NamesHeight;
                 hits[i].style.left = p.x - 120f;
                 hits[i].style.top = head.y;
                 hits[i].style.height = Mathf.Max(10f, p.y - head.y);

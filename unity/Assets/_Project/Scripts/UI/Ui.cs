@@ -8,11 +8,21 @@ namespace Phishing.UI
     /// 어르신 기준: 자막 72px, 본문 56px 이상, 버튼 높이 140px 이상, 정답·오답은 색 + ○·×.</summary>
     public static class Ui
     {
-        public const int Subtitle = 72;
-        public const int Body = 56;
+        // 글자 크기 단계(1920×1080 기준). 한 화면에 쓰는 크기를 이 단계로만 고른다.
+        public const int Display = 120;   // 첫 화면 제목
+        public const int Headline = 88;   // 화면의 큰 결과·질문
+        public const int Subtitle = 64;   // 자막, 강조 문장
+        public const int Body = 56;       // 본문, 버튼
+        public const int Small = 44;      // 보조 설명, 이름표, 윗줄 (본문보다 덜 중요한 글)
+        public const int Tiny = 36;       // 작은 표(칩). 이보다 작은 글자는 쓰지 않는다
         public const int Title = 96;
-        public const int Small = 40;
-        public const int Tiny = 30;
+
+        /// <summary>
+        /// 화면 전체 글자 배율. 위 단계 값(1920×1080 기준)에 곱해서 실제 크기를 정한다.
+        /// 11-26 승재: 캐릭터에 비해 글자가 커서 전체를 0.85배로 줄임(자막 64→54, 본문 56→48). 버튼 높이는 그대로.
+        /// </summary>
+        public const float FontScale = 0.85f;
+        public static int F(int px) => Mathf.RoundToInt(px * FontScale);
         public const int ButtonHeight = 140;
 
         public static readonly Color Ink = new Color32(0x1A, 0x1A, 0x1A, 0xFF);
@@ -57,7 +67,7 @@ namespace Phishing.UI
         public static Label Text(string text, int size, Color color, bool isBold = false)
         {
             var l = new Label(text);
-            l.style.fontSize = size;
+            l.style.fontSize = F(size);
             l.style.color = color;
             l.style.whiteSpace = WhiteSpace.Normal;
             l.style.unityTextAlign = TextAnchor.MiddleCenter;
@@ -65,15 +75,114 @@ namespace Phishing.UI
             l.style.paddingLeft = 0; l.style.paddingRight = 0; l.style.paddingTop = 0; l.style.paddingBottom = 0;
             ApplyFont(l, isBold);
             if (isBold) l.style.unityFontStyleAndWeight = hasFont ? FontStyle.Normal : FontStyle.Bold;
+            // 큰 굵은 글씨는 한글 글자 사이가 벌어져 보여서 조금 좁힌다. 본문은 그대로 둔다.
+            if (isBold && size >= Subtitle) l.style.letterSpacing = -1.5f;
+            else if (isBold && size >= Body) l.style.letterSpacing = -0.5f;
             return l;
         }
+
+        // ───────── 한국어 줄바꿈 ─────────
+        // UI Toolkit 은 한글을 글자 단위로 꺾어서 「지정 계 / 좌로」처럼 낱말이 잘린다.
+        // Words() 를 붙인 글상자는 띄어쓰기에서만 줄을 바꾼다(낱말 하나가 한 줄보다 길 때만 글자 단위).
+        // 글을 바꿀 때는 label.text 대신 Ui.SetText(label, 글) 을 쓴다.
+
+        sealed class WrapInfo { public string Raw; public float LastWidth = -1f; }
+
+        /// <summary>띄어쓰기에서만 줄을 바꾸는 글상자로 만든다. 폭은 부모 칸의 폭을 따른다.</summary>
+        public static Label Words(Label l)
+        {
+            if (l.userData is WrapInfo) return l;
+            l.userData = new WrapInfo { Raw = l.text };
+            l.RegisterCallback<GeometryChangedEvent>(_ => Rewrap(l, false));
+            return l;
+        }
+
+        /// <summary>글 바꾸기. Words() 를 붙인 글상자는 줄바꿈을 다시 계산한다.</summary>
+        public static void SetText(Label l, string text)
+        {
+            text = text ?? "";
+            if (l.userData is WrapInfo w)
+            {
+                w.Raw = text;
+                l.text = text;
+                Rewrap(l, true);
+                // 글자 크기를 같이 바꾼 경우 다음 프레임에 새 크기로 한 번 더 맞춘다.
+                l.schedule.Execute(() => Rewrap(l, true));
+            }
+            else l.text = text;
+        }
+
+        static void Rewrap(Label l, bool force)
+        {
+            if (!(l.userData is WrapInfo w) || string.IsNullOrEmpty(w.Raw) || l.panel == null) return;
+            var box = l.parent;
+            if (box == null) return;
+            float width = box.contentRect.width;
+            // 가로줄 안에 있으면 옆 칸(아이콘 등)이 차지한 폭을 뺀다.
+            if (box.resolvedStyle.flexDirection == FlexDirection.Row || box.resolvedStyle.flexDirection == FlexDirection.RowReverse)
+            {
+                foreach (var sib in box.Children())
+                {
+                    if (sib == l || sib.resolvedStyle.display == DisplayStyle.None || sib.resolvedStyle.position == Position.Absolute) continue;
+                    width -= sib.layout.width + sib.resolvedStyle.marginLeft + sib.resolvedStyle.marginRight;
+                }
+            }
+            var mw = l.resolvedStyle.maxWidth;
+            if (mw.keyword == StyleKeyword.Undefined && mw.value > 0f) width = Mathf.Min(width, mw.value);
+            width -= l.resolvedStyle.marginLeft + l.resolvedStyle.marginRight + l.resolvedStyle.paddingLeft + l.resolvedStyle.paddingRight
+                     + l.resolvedStyle.borderLeftWidth + l.resolvedStyle.borderRightWidth;
+            if (float.IsNaN(width) || width < 10f) return;
+            if (!force && Mathf.Abs(width - w.LastWidth) < 0.5f) return;
+            w.LastWidth = width;
+            string wrapped = BreakAtSpaces(l, w.Raw, width + 0.5f);
+            if (wrapped != l.text) l.text = wrapped;
+        }
+
+        static string BreakAtSpaces(Label l, string raw, float width)
+        {
+            var sb = new System.Text.StringBuilder(raw.Length + 8);
+            var paragraphs = raw.Split('\n');
+            for (int p = 0; p < paragraphs.Length; p++)
+            {
+                if (p > 0) sb.Append('\n');
+                var words = paragraphs[p].Split(' ');
+                string line = "";
+                bool firstLine = true;
+                foreach (var word in words)
+                {
+                    if (word.Length == 0) continue;
+                    string candidate = line.Length == 0 ? word : line + " " + word;
+                    if (line.Length > 0 && Measure(l, candidate) > width)
+                    {
+                        if (!firstLine) sb.Append('\n');
+                        sb.Append(line);
+                        firstLine = false;
+                        line = word;
+                    }
+                    else line = candidate;
+                }
+                if (!firstLine) sb.Append('\n');
+                sb.Append(line);
+            }
+            return sb.ToString();
+        }
+
+        /// <summary>뜻 단위 줄바꿈: 문장이 끝나는 곳(. ! ?) 뒤에서 줄을 바꾼다. 상황 안내·해설처럼 짧은 문장 두세 개짜리 글에 쓴다.</summary>
+        public static string Sentences(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return text;
+            return System.Text.RegularExpressions.Regex.Replace(text.Trim(), @"(?<=[.!?。])\s+(?=\S)", "\n");
+        }
+
+        static float Measure(Label l, string s) =>
+            l.MeasureTextSize(s, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x;
 
         public enum Kind { Primary, Secondary, Danger, Ghost }
 
         public static Button Btn(string text, Action onClick, Kind kind = Kind.Primary, int size = Body, float minWidth = 360f, float height = ButtonHeight)
         {
             var b = new Button(onClick) { text = text };
-            b.style.fontSize = size;
+            b.style.fontSize = F(size);
             b.style.height = height;
             b.style.minWidth = minWidth;
             b.style.paddingLeft = 48; b.style.paddingRight = 48;
@@ -169,7 +278,7 @@ namespace Phishing.UI
     public static class Txt
     {
         public const string GameTitle = "누가 사기꾼일까?";
-        public const string Goal = "다섯 사람의 전화 중 사기꾼 한 명을 찾아보세요.";
+        public const string Goal = "다섯 사람의 전화 중\n사기꾼 한 명을 찾아보세요.";
         public const string Start = "시작";
         public const string Back = "← 처음으로";
         public const string ThemeQuestion = "어떤 전화를 연습할까요?";
@@ -185,7 +294,7 @@ namespace Phishing.UI
         public const string Replaying = "다시 듣는 중";
         public const string ReadingSubtitle = "자막 읽는 중";
         public const string SoundFail = "소리가 나오지 않아요. 자막을 읽어 주세요";
-        public const string GuideSubtitle = "각자 걸어온 전화예요. 이 중 한 명이 사기꾼! 다 듣고 골라 주세요.";
+        public const string GuideSubtitle = "이 중 한 명이 사기꾼!\n다 듣고 골라 주세요.";
         public const string GuideVoice = "다섯 사람이 각각 나에게 전화를 걸어왔다고 생각해 보세요. 이 중 한 명은 사기꾼이에요. 다 듣고 골라 주세요.";
         public const string ChooseTitle = "누가 사기꾼일까?";
         public const string ChooseGuide = "사기꾼이라고 생각하는 사람을 눌러 주세요.";
@@ -200,8 +309,8 @@ namespace Phishing.UI
         public const string DangerTitle = "위험 신호였던 말";
         public const string RoundsDone = "3라운드가 끝났어요!";
         public const string LetsPretend = "이번엔 이미 속았다고 해 볼게요.";
-        public const string HowToOrder = "카드를 끌어서 칸에 놓거나, 카드를 누르면 빈 칸에 차례로 들어가요.";
-        public const string OrderSuffix = " 할 일을 순서대로 칸에 놓아 주세요.";
+        public const string HowToOrder = "카드를 끌어서 칸에 놓거나,\n누르면 빈 칸에 차례로 들어가요.";
+        public const string OrderSuffix = "\n할 일을 순서대로 칸에 놓아 주세요.";
         public const string OrderGuide = "할 일을 순서대로 칸에 놓아 주세요.";
         public const string Reset = "초기화";
         public const string Swap = "바꾸기";

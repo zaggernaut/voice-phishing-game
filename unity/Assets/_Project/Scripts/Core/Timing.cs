@@ -6,7 +6,8 @@ namespace Phishing.Core
         public const float RoundTitle = 2f;        // E-1 「라운드 n」
         public const float DoorOpen = 1f;          // E-2
         public const float Walk = 2.5f;            // E-3
-        public const float AfterNarration = 1f;    // E-4 안내 음성 뒤
+        public const float AfterNarration = 1f;    // E-1 상황 카드 안내 음성 뒤
+        public const float NamesOnly = 1.5f;       // E-4 입장 뒤 이름표만 보여 주는 시간
         public const float BetweenSpeakers = 1.5f; // 발언 사이
         public const float Judging = 1.5f;         // D-0 「정답을 확인하고 있어요…」
         public const float IdleFirst = 20f;        // C-1·H-0·H-1 첫 재안내

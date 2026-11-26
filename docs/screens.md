@@ -14,21 +14,21 @@
 | T-2 | 고른 카드 체크·굵은 테두리, [시작하기] 켜짐 | ThemeSelect | Refresh(선택) | ✅ |
 | T-3 | 끝낸 테마에 「완료 n/3」 | ThemeSelect | Refresh + SessionRecord | ✅ |
 | T-4 | 끝낸 테마를 고르면 「다시 도전」 | ThemeSelect | Refresh(끝낸 테마) | ✅ |
-| E-1 | 「라운드 n」 + 닫힌 문 (섞기는 여기서) | Intro | GameFlow.RoundRoutine, HudView.ShowBanner | ✅ |
+| E-1 | 상황 카드: 「라운드 n / 3」 + 상황 설명 + 고정 안내(전체 화면, 입장 전). 상황·안내 음성 뒤 넘어감 (섞기는 여기서) | Intro | GameFlow.RoundRoutine, `UI/MenuViews.cs` SituationCardView | ✅ |
 | E-2 | 문 열림 | Intro | IStage.PlayEntrance | ✅ (가짜 문) |
 | E-3 | 다섯 명이 걸어 들어옴 | Intro | IStage.PlayEntrance | ✅ (캡슐) |
-| E-4 | 이름표 + 고정 안내 + 상황 안내 | Intro | PeopleTagsView(Names) + Hud | ✅ |
+| E-4 | 이름표만 1.5초(아래 상자 없음) → 첫 발언 | Intro | PeopleTagsView(Names) | ✅ |
 | B-1-1~5 | n번 발언(자막, 진행 점, 전화 아이콘, [↺ 다시 듣기][Ⅱ 일시정지]) | Speaking | GameFlow.SpeakRoutine, HudView.SetSubtitle(Speaking) | ✅ |
 | B-2 | 다시 듣는 중 | Speaking | SpeakRoutine(replayRequested) | ✅ |
 | B-3 | 일시정지 덮개 [▶ 계속하기] | (덮개) | OverlayViews.Pause + PauseState.User | ✅ |
 | B-4 | 소리 실패 → 주황 띠 + 큰 자막 + 글자 수×0.3초 | Speaking | SpeakRoutine(done == false) | ✅ (F2로 확인) |
-| C-1 | 고르기: 다섯 명 + 각자 대사 계속 표시, [확인] 꺼짐 | Choose | ChooseRoutine, PeopleTagsView(Choose) | ✅ |
+| C-1 | 고르기: 다섯 명 + 각자 [▶ 다시 듣기](발밑 대사 없음), [확인] 꺼짐 | Choose | ChooseRoutine, PeopleTagsView(Choose) | ✅ |
 | C-2 | 한 명 고름(체크), [확인] 켜짐 | Choose | GameFlow.OnPick | ✅ |
 | C-3 | 다른 사람으로 바꿈(같은 사람 다시 눌러도 해제 안 됨) | Choose | OnPick | ✅ |
 | C-4 | 고르기 전 [▶ 다시 듣기] | Choose | ChooseRoutine(chooseReplaySlot) | ✅ |
 | C-5 | 고른 뒤 [▶ 다시 듣기] (선택 유지) | Choose | 같음 | ✅ |
 | D-0 | 「정답을 확인하고 있어요…」 1.5초 | Judging | RoundRoutine | ✅ |
-| D-1 | 정답 (라운드 1·2) + 위험 구절 + 해설 + 고정 문구 | Result | `UI/ResultViews.cs` RoundResultView | ✅ |
+| D-1 | 정답 (라운드 1·2) + 위험 구절 + 해설 + 고정 문구. 무대를 가리는 전체 화면(윗줄은 보임) | Result | `UI/ResultViews.cs` RoundResultView | ✅ |
 | D-2 | 오답 (라운드 1·2) + 「사기꾼은 ○○ n이었어요」 | Result | 같음 | ✅ |
 | D-3 | 정답 (라운드 3) → [이미 속았다면?] | Result | 같음 | ✅ |
 | D-4 | 오답 (라운드 3) → [이미 속았다면?] | Result | 같음 | ✅ |

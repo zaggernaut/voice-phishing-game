@@ -6,62 +6,64 @@ using UnityEngine.UIElements;
 
 namespace Phishing.UI
 {
-    /// <summary>D-1 ~ D-4 채점. 아래쪽 판: 결과(○/×) · 위험 신호였던 말 + 해설 + 고정 문구 · [다음 라운드]/[이미 속았다면?]</summary>
+    /// <summary>
+    /// D-1 ~ D-4 채점. 무대를 가리는 전체 화면으로 바뀐다(윗줄 [✕ 그만두기] 는 그대로 보임).
+    /// 위: ○/× + 결과 · 가운데 카드: 위험 신호였던 말 + 해설 + 고정 문구 · 아래: [다음 라운드]/[이미 속았다면?]
+    /// </summary>
     public class RoundResultView
     {
         public readonly VisualElement Root;
         public event Action NextPressed;
 
-        readonly Label mark, headline, scamWas, score, dangerTitle, danger, explanation, motto;
+        readonly Label mark, headline, sub, dangerTitle, danger, explanation, motto;
         readonly Button next;
 
         public RoundResultView()
         {
-            Root = Ui.Card(new Color(1f, 1f, 1f, 0.97f), 36, 30, 44);
-            Root.name = "D";
+            Root = Ui.Box("D");
             Root.style.position = Position.Absolute;
-            Root.style.left = 30; Root.style.right = 30; Root.style.bottom = 24;
-            Root.style.flexDirection = FlexDirection.Row;
+            Root.style.left = 0; Root.style.right = 0; Root.style.bottom = 0;
+            Root.style.top = 130; // HudView 윗줄 높이. 윗줄은 보이게 둔다.
+            Root.style.backgroundColor = Ui.Cream;
+            Root.style.flexDirection = FlexDirection.Column;
             Root.style.alignItems = Align.Center;
+            Root.style.justifyContent = Justify.SpaceEvenly;
+            Ui.Pad(Root, 16, 80);
 
-            var left = Ui.Box();
-            left.style.width = 520; left.style.flexShrink = 0;
-            left.style.alignItems = Align.Center;
-            var head = Ui.Row();
-            mark = Ui.Text("○", 110, Ui.Green, true);
-            mark.style.marginRight = 16;
-            headline = Ui.Text("", 60, Ui.Green, true);
-            head.Add(mark); head.Add(headline);
-            left.Add(head);
-            scamWas = Ui.Text("", Ui.Small, Ui.Ink, true);
-            scamWas.style.marginTop = 10;
-            left.Add(scamWas);
-            score = Ui.Text("", Ui.Small, Ui.Gray, true);
-            score.style.marginTop = 10;
-            left.Add(score);
-            Root.Add(left);
+            // 결과 줄: ○ 정답이에요! +1점
+            var head = Ui.Box();
+            head.style.alignItems = Align.Center;
+            var headRow = Ui.Row();
+            mark = Ui.Text("○", 120, Ui.Green, true);
+            mark.style.marginRight = 24;
+            headline = Ui.Text("", 84, Ui.Green, true);
+            headRow.Add(mark); headRow.Add(headline);
+            head.Add(headRow);
+            sub = Ui.Text("", Ui.Body, Ui.Ink, true);
+            sub.style.marginTop = 4;
+            head.Add(sub);
+            Root.Add(head);
 
-            var mid = Ui.Box();
-            mid.style.flexGrow = 1; mid.style.flexShrink = 1;
-            mid.style.marginLeft = 30; mid.style.marginRight = 30;
-            Ui.Border(mid, 0, Ui.Paper);
-            mid.style.borderLeftWidth = 4; mid.style.borderLeftColor = new Color(0f, 0f, 0f, 0.12f);
-            mid.style.paddingLeft = 36;
-            dangerTitle = Ui.Text("", Ui.Tiny + 4, Ui.Red, true);
+            // 가운데 카드: 위험 신호였던 말 + 해설 + 고정 문구
+            var card = Ui.Card(Ui.Paper, 36, 36, 64);
+            card.style.width = Length.Percent(100);
+            card.style.maxWidth = 1640;
+            card.style.flexShrink = 1;
+            dangerTitle = Ui.Text("", Ui.Small, Ui.Red, true);
             dangerTitle.style.unityTextAlign = TextAnchor.MiddleLeft;
-            danger = Ui.Text("", 54, Ui.Ink, true);
+            danger = Ui.Words(Ui.Text("", 64, Ui.Ink, true));
             danger.style.unityTextAlign = TextAnchor.MiddleLeft;
-            danger.style.marginTop = 6;
-            explanation = Ui.Text("", 42, Ui.Ink);
+            danger.style.marginTop = 10;
+            explanation = Ui.Words(Ui.Text("", Ui.Body, Ui.Ink));
             explanation.style.unityTextAlign = TextAnchor.MiddleLeft;
-            explanation.style.marginTop = 14;
-            motto = Ui.Text("", 46, Ui.Blue, true);
+            explanation.style.marginTop = 22;
+            motto = Ui.Text("", 60, Ui.Blue, true);
             motto.style.unityTextAlign = TextAnchor.MiddleLeft;
-            motto.style.marginTop = 18;
-            mid.Add(dangerTitle); mid.Add(danger); mid.Add(explanation); mid.Add(motto);
-            Root.Add(mid);
+            motto.style.marginTop = 26;
+            card.Add(dangerTitle); card.Add(danger); card.Add(explanation); card.Add(motto);
+            Root.Add(card);
 
-            next = Ui.Btn(Txt.NextRound, () => NextPressed?.Invoke(), Ui.Kind.Primary, 54, 380, 160);
+            next = Ui.Btn(Txt.NextRound, () => NextPressed?.Invoke(), Ui.Kind.Primary, 60, 520, 150);
             next.style.flexShrink = 0;
             Root.Add(next);
         }
@@ -72,12 +74,11 @@ namespace Phishing.UI
             mark.style.color = correct ? Ui.Green : Ui.Red;
             headline.text = correct ? Txt.Correct : Txt.Wrong;
             headline.style.color = correct ? Ui.Green : Ui.Red;
-            scamWas.text = correct ? "" : Txt.ScamWas(job, scamSlot);
-            Ui.Show(scamWas, !correct);
-            score.text = Txt.ThemeScore(themeScore);
-            dangerTitle.text = $"{Txt.DangerTitle} ({Txt.Person(job, scamSlot)})";
-            danger.text = $"“{dangerText}”";
-            explanation.text = explanationText;
+            // 오답이면 누가 사기꾼이었는지 + 점수, 정답이면 점수만
+            sub.text = correct ? Txt.ThemeScore(themeScore) : $"{Txt.ScamWas(job, scamSlot)} · {Txt.ThemeScore(themeScore)}";
+            dangerTitle.text = $"{Txt.DangerTitle} · {Txt.Person(job, scamSlot)}";
+            Ui.SetText(danger, $"“{dangerText}”");
+            Ui.SetText(explanation, Ui.Sentences(explanationText));
             motto.text = mottoText;
             next.text = lastRound ? Txt.IfFooled : Txt.NextRound;
         }
@@ -108,7 +109,7 @@ namespace Phishing.UI
             Root.Add(marks);
             Root.Add(Ui.Gap(40));
             phrases = Ui.Card(Ui.Paper, 28, 24, 40);
-            phrases.style.maxWidth = 1500;
+            phrases.style.width = 1500; // 폭을 고정해야 줄바꿈 계산이 흔들리지 않는다
             Root.Add(phrases);
             Root.Add(Ui.Gap(50));
             var row = Ui.Row();
@@ -139,9 +140,10 @@ namespace Phishing.UI
                 foreach (var l in r.lines)
                 {
                     if (!l.IsScam) continue;
-                    var t = Ui.Text($"“{l.danger}”", 40, Ui.Ink);
+                    var t = Ui.Words(Ui.Text("", 44, Ui.Ink));
                     t.style.marginTop = 10;
                     phrases.Add(t);
+                    Ui.SetText(t, $"“{l.danger}”");
                 }
             }
         }
