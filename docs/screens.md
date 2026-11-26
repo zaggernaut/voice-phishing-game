@@ -22,7 +22,7 @@
 | B-2 | 다시 듣는 중 | Speaking | SpeakRoutine(replayRequested) | ✅ |
 | B-3 | 일시정지 덮개 [▶ 계속하기] | (덮개) | OverlayViews.Pause + PauseState.User | ✅ |
 | B-4 | 소리 실패 → 주황 띠 + 큰 자막 + 글자 수×0.3초 | Speaking | SpeakRoutine(done == false) | ✅ (F2로 확인) |
-| C-1 | 고르기: 다섯 명 + 각자 대사 계속 표시, [확인] 꺼짐 | Choose | ChooseRoutine, PeopleTagsView(Choose) | ✅ |
+| C-1 | 고르기: 다섯 명 + 각자 [▶ 다시 듣기](발밑 대사 없음), [확인] 꺼짐 | Choose | ChooseRoutine, PeopleTagsView(Choose) | ✅ |
 | C-2 | 한 명 고름(체크), [확인] 켜짐 | Choose | GameFlow.OnPick | ✅ |
 | C-3 | 다른 사람으로 바꿈(같은 사람 다시 눌러도 해제 안 됨) | Choose | OnPick | ✅ |
 | C-4 | 고르기 전 [▶ 다시 듣기] | Choose | ChooseRoutine(chooseReplaySlot) | ✅ |

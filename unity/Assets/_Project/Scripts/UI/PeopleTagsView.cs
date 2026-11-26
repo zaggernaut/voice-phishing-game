@@ -88,8 +88,9 @@ namespace Phishing.UI
                 lineText[i].style.marginLeft = 6; lineText[i].style.marginRight = 6;
                 col.Add(lineText[i]);
 
-                replay[i] = Ui.Btn(Txt.ReplayOne, () => ReplayPressed?.Invoke(slot), Ui.Kind.Secondary, Ui.Tiny, 240, 90);
-                replay[i].style.marginTop = 8;
+                replay[i] = Ui.Btn(Txt.ReplayOne, () => ReplayPressed?.Invoke(slot), Ui.Kind.Secondary, Ui.Small, 280, Ui.ButtonHeight - 20);
+                replay[i].style.marginTop = 12;
+                replay[i].style.paddingLeft = 20; replay[i].style.paddingRight = 20;
                 col.Add(replay[i]);
 
                 columns[i] = col;
@@ -126,7 +127,7 @@ namespace Phishing.UI
                 bool choose = m == Mode.Choose;
                 columns[i].pickingMode = choose ? PickingMode.Position : PickingMode.Ignore;
                 hits[i].pickingMode = choose ? PickingMode.Position : PickingMode.Ignore;
-                Ui.Show(lineText[i], choose);
+                Ui.Show(lineText[i], false); // 11-26: 고르기 화면 발밑 대사는 없애고 [다시 듣기]만 남김
                 Ui.Show(replay[i], choose);
                 Ui.Show(verdictChip[i], m == Mode.Verdict);
                 Ui.Show(phones[i], false);
