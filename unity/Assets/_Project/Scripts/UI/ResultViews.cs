@@ -78,7 +78,7 @@ namespace Phishing.UI
             sub.text = correct ? Txt.ThemeScore(themeScore) : $"{Txt.ScamWas(job, scamSlot)} · {Txt.ThemeScore(themeScore)}";
             dangerTitle.text = $"{Txt.DangerTitle} · {Txt.Person(job, scamSlot)}";
             Ui.SetText(danger, $"“{dangerText}”");
-            Ui.SetText(explanation, explanationText);
+            Ui.SetText(explanation, Ui.Sentences(explanationText));
             motto.text = mottoText;
             next.text = lastRound ? Txt.IfFooled : Txt.NextRound;
         }

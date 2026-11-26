@@ -108,7 +108,7 @@ namespace Phishing.UI
 
             var textCol = Ui.Box();
             textCol.style.flexGrow = 1; textCol.style.flexShrink = 1;
-            speakerLabel = Ui.Text("", Ui.Small, Ui.Yellow, true);
+            speakerLabel = Ui.Words(Ui.Text("", Ui.Small, Ui.Yellow, true));
             speakerLabel.style.unityTextAlign = TextAnchor.MiddleLeft;
             speakerLabel.style.marginBottom = 8;
             subtitleLabel = Ui.Words(Ui.Text("", Ui.Subtitle, Ui.Paper));
@@ -190,7 +190,10 @@ namespace Phishing.UI
             subtitleBox.style.minHeight = atTop ? 0f : 240f;
             subtitleBox.style.paddingTop = atTop ? 16f : 28f;
             subtitleBox.style.paddingBottom = atTop ? 16f : 28f;
-            speakerLabel.text = speaker ?? "";
+            // 상황 안내(E-4)에서는 이름 자리에 고정 안내 두 줄을 크게 쓴다.
+            speakerLabel.style.fontSize = mode == SubMode.Narration ? Ui.Body : Ui.Small;
+            speakerLabel.style.marginBottom = mode == SubMode.Narration ? 18 : 8;
+            Ui.SetText(speakerLabel, speaker);
             Ui.Show(speakerLabel, !string.IsNullOrEmpty(speaker));
             subtitleLabel.style.fontSize = big ? 84 : (mode == SubMode.Choose || mode == SubMode.Message ? Ui.Body : Ui.Subtitle);
             Ui.SetText(subtitleLabel, text);

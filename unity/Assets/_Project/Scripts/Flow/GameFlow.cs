@@ -220,8 +220,8 @@ namespace Phishing
             // E-4 이름표 + 고정 안내 + 상황 안내
             ui.Tags.SetMode(PeopleTagsView.Mode.Names);
             ui.Tags.SetSpeaker(null, null);
-            ui.Hud.ShowBanner(null, Txt.GuideSubtitle);
-            ui.Hud.SetSubtitle(HudView.SubMode.Narration, null, round.situation);
+            // 고정 안내와 상황 안내를 아래 자막 상자 하나에 모은다(가운데 안내판이 캐릭터를 가리지 않게).
+            ui.Hud.SetSubtitle(HudView.SubMode.Narration, Txt.GuideSubtitle, Ui.Sentences(round.situation));
             yield return PlayAndWait(AudioIds.Sys(AudioIds.GuideE4), Txt.GuideVoice);
             yield return PlayAndWait(AudioIds.Situation(theme.id, round.index), round.situation);
             yield return Wait(Timing.AfterNarration);

@@ -160,6 +160,13 @@ namespace Phishing.UI
             return sb.ToString();
         }
 
+        /// <summary>뜻 단위 줄바꿈: 문장이 끝나는 곳(. ! ?) 뒤에서 줄을 바꾼다. 상황 안내·해설처럼 짧은 문장 두세 개짜리 글에 쓴다.</summary>
+        public static string Sentences(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return text;
+            return System.Text.RegularExpressions.Regex.Replace(text.Trim(), @"(?<=[.!?。])\s+(?=\S)", "\n");
+        }
+
         static float Measure(Label l, string s) =>
             l.MeasureTextSize(s, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x;
 
@@ -264,7 +271,7 @@ namespace Phishing.UI
     public static class Txt
     {
         public const string GameTitle = "누가 사기꾼일까?";
-        public const string Goal = "다섯 사람의 전화 중 사기꾼 한 명을 찾아보세요.";
+        public const string Goal = "다섯 사람의 전화 중\n사기꾼 한 명을 찾아보세요.";
         public const string Start = "시작";
         public const string Back = "← 처음으로";
         public const string ThemeQuestion = "어떤 전화를 연습할까요?";
@@ -280,7 +287,7 @@ namespace Phishing.UI
         public const string Replaying = "다시 듣는 중";
         public const string ReadingSubtitle = "자막 읽는 중";
         public const string SoundFail = "소리가 나오지 않아요. 자막을 읽어 주세요";
-        public const string GuideSubtitle = "각자 걸어온 전화예요. 이 중 한 명이 사기꾼! 다 듣고 골라 주세요.";
+        public const string GuideSubtitle = "이 중 한 명이 사기꾼!\n다 듣고 골라 주세요.";
         public const string GuideVoice = "다섯 사람이 각각 나에게 전화를 걸어왔다고 생각해 보세요. 이 중 한 명은 사기꾼이에요. 다 듣고 골라 주세요.";
         public const string ChooseTitle = "누가 사기꾼일까?";
         public const string ChooseGuide = "사기꾼이라고 생각하는 사람을 눌러 주세요.";
@@ -295,8 +302,8 @@ namespace Phishing.UI
         public const string DangerTitle = "위험 신호였던 말";
         public const string RoundsDone = "3라운드가 끝났어요!";
         public const string LetsPretend = "이번엔 이미 속았다고 해 볼게요.";
-        public const string HowToOrder = "카드를 끌어서 칸에 놓거나, 카드를 누르면 빈 칸에 차례로 들어가요.";
-        public const string OrderSuffix = " 할 일을 순서대로 칸에 놓아 주세요.";
+        public const string HowToOrder = "카드를 끌어서 칸에 놓거나,\n누르면 빈 칸에 차례로 들어가요.";
+        public const string OrderSuffix = "\n할 일을 순서대로 칸에 놓아 주세요.";
         public const string OrderGuide = "할 일을 순서대로 칸에 놓아 주세요.";
         public const string Reset = "초기화";
         public const string Swap = "바꾸기";
