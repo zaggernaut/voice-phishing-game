@@ -191,11 +191,11 @@ namespace Phishing.UI
             subtitleBox.style.paddingTop = atTop ? 16f : 28f;
             subtitleBox.style.paddingBottom = atTop ? 16f : 28f;
             // 상황 안내(E-4)에서는 이름 자리에 고정 안내 두 줄을 크게 쓴다.
-            speakerLabel.style.fontSize = mode == SubMode.Narration ? Ui.Body : Ui.Small;
+            speakerLabel.style.fontSize = Ui.F(mode == SubMode.Narration ? Ui.Body : Ui.Small);
             speakerLabel.style.marginBottom = mode == SubMode.Narration ? 18 : 8;
             Ui.SetText(speakerLabel, speaker);
             Ui.Show(speakerLabel, !string.IsNullOrEmpty(speaker));
-            subtitleLabel.style.fontSize = big ? 84 : (mode == SubMode.Choose || mode == SubMode.Message ? Ui.Body : Ui.Subtitle);
+            subtitleLabel.style.fontSize = Ui.F(big ? 76 : (mode == SubMode.Choose || mode == SubMode.Message ? Ui.Body : Ui.Subtitle));
             Ui.SetText(subtitleLabel, text);
             subtitleLabel.style.unityTextAlign = mode == SubMode.Message ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft;
             Ui.Show(speakControls, mode == SubMode.Speaking);

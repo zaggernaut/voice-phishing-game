@@ -117,7 +117,7 @@ namespace Phishing.UI
             for (int i = 0; i < 5; i++)
             {
                 names[i].text = Txt.Person(job, i);
-                names[i].style.fontSize = size;
+                names[i].style.fontSize = Ui.F(size);
                 names[i].style.paddingLeft = len >= 8 ? 14 : 22;
                 names[i].style.paddingRight = len >= 8 ? 14 : 22;
             }

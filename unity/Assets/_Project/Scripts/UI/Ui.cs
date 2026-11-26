@@ -11,11 +11,18 @@ namespace Phishing.UI
         // 글자 크기 단계(1920×1080 기준). 한 화면에 쓰는 크기를 이 단계로만 고른다.
         public const int Display = 120;   // 첫 화면 제목
         public const int Headline = 88;   // 화면의 큰 결과·질문
-        public const int Subtitle = 72;   // 자막, 강조 문장
+        public const int Subtitle = 64;   // 자막, 강조 문장
         public const int Body = 56;       // 본문, 버튼
         public const int Small = 44;      // 보조 설명, 이름표, 윗줄 (본문보다 덜 중요한 글)
         public const int Tiny = 36;       // 작은 표(칩). 이보다 작은 글자는 쓰지 않는다
         public const int Title = 96;
+
+        /// <summary>
+        /// 화면 전체 글자 배율. 위 단계 값(1920×1080 기준)에 곱해서 실제 크기를 정한다.
+        /// 11-26 승재: 캐릭터에 비해 글자가 커서 전체를 0.85배로 줄임(자막 64→54, 본문 56→48). 버튼 높이는 그대로.
+        /// </summary>
+        public const float FontScale = 0.85f;
+        public static int F(int px) => Mathf.RoundToInt(px * FontScale);
         public const int ButtonHeight = 140;
 
         public static readonly Color Ink = new Color32(0x1A, 0x1A, 0x1A, 0xFF);
@@ -60,7 +67,7 @@ namespace Phishing.UI
         public static Label Text(string text, int size, Color color, bool isBold = false)
         {
             var l = new Label(text);
-            l.style.fontSize = size;
+            l.style.fontSize = F(size);
             l.style.color = color;
             l.style.whiteSpace = WhiteSpace.Normal;
             l.style.unityTextAlign = TextAnchor.MiddleCenter;
@@ -175,7 +182,7 @@ namespace Phishing.UI
         public static Button Btn(string text, Action onClick, Kind kind = Kind.Primary, int size = Body, float minWidth = 360f, float height = ButtonHeight)
         {
             var b = new Button(onClick) { text = text };
-            b.style.fontSize = size;
+            b.style.fontSize = F(size);
             b.style.height = height;
             b.style.minWidth = minWidth;
             b.style.paddingLeft = 48; b.style.paddingRight = 48;
