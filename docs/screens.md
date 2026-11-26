@@ -14,10 +14,10 @@
 | T-2 | 고른 카드 체크·굵은 테두리, [시작하기] 켜짐 | ThemeSelect | Refresh(선택) | ✅ |
 | T-3 | 끝낸 테마에 「완료 n/3」 | ThemeSelect | Refresh + SessionRecord | ✅ |
 | T-4 | 끝낸 테마를 고르면 「다시 도전」 | ThemeSelect | Refresh(끝낸 테마) | ✅ |
-| E-1 | 「라운드 n」 + 닫힌 문 (섞기는 여기서) | Intro | GameFlow.RoundRoutine, HudView.ShowBanner | ✅ |
+| E-1 | 상황 카드: 「라운드 n / 3」 + 상황 설명 + 고정 안내(전체 화면, 입장 전). 상황·안내 음성 뒤 넘어감 (섞기는 여기서) | Intro | GameFlow.RoundRoutine, `UI/MenuViews.cs` SituationCardView | ✅ |
 | E-2 | 문 열림 | Intro | IStage.PlayEntrance | ✅ (가짜 문) |
 | E-3 | 다섯 명이 걸어 들어옴 | Intro | IStage.PlayEntrance | ✅ (캡슐) |
-| E-4 | 이름표 + 고정 안내 + 상황 안내 | Intro | PeopleTagsView(Names) + Hud | ✅ |
+| E-4 | 이름표만 1.5초(아래 상자 없음) → 첫 발언 | Intro | PeopleTagsView(Names) | ✅ |
 | B-1-1~5 | n번 발언(자막, 진행 점, 전화 아이콘, [↺ 다시 듣기][Ⅱ 일시정지]) | Speaking | GameFlow.SpeakRoutine, HudView.SetSubtitle(Speaking) | ✅ |
 | B-2 | 다시 듣는 중 | Speaking | SpeakRoutine(replayRequested) | ✅ |
 | B-3 | 일시정지 덮개 [▶ 계속하기] | (덮개) | OverlayViews.Pause + PauseState.User | ✅ |

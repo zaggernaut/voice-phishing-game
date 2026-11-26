@@ -19,6 +19,7 @@ namespace Phishing.UI
         public readonly HudView Hud;
         public readonly PeopleTagsView Tags;
         public readonly RoundResultView RoundResult;
+        public readonly SituationCardView SituationCard;
         public readonly AftercareView Aftercare;
         public readonly ThemeResultView ThemeResult;
         public readonly OverlayViews Overlays;
@@ -57,6 +58,7 @@ namespace Phishing.UI
             Tags = new PeopleTagsView();
             Hud = new HudView();
             RoundResult = new RoundResultView();
+            SituationCard = new SituationCardView();
             Loading = new LoadingView();
             Start = new StartView();
             ThemeSelect = new ThemeSelectView(content != null ? content.Data.themes : new System.Collections.Generic.List<ThemeData>());
@@ -67,6 +69,7 @@ namespace Phishing.UI
             Root.Add(Tags.Root);
             Root.Add(Hud.Root);
             Root.Add(RoundResult.Root);
+            Root.Add(SituationCard.Root);
             Root.Add(Loading.Root);
             Root.Add(Start.Root);
             Root.Add(ThemeSelect.Root);
@@ -96,6 +99,7 @@ namespace Phishing.UI
             Ui.Show(ThemeSelect.Root, s == Phishing.GameState.ThemeSelect);
             Ui.Show(Hud.Root, inRound || inCare);
             Ui.Show(RoundResult.Root, s == Phishing.GameState.Result);
+            if (s != Phishing.GameState.Intro) SituationCard.Hide();
             Ui.Show(Aftercare.Root, inCare);
             Ui.Show(ThemeResult.Root, s == Phishing.GameState.ThemeResult);
             if (!inRound) Tags.SetMode(PeopleTagsView.Mode.Hidden);

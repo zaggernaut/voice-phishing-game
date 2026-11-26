@@ -165,6 +165,55 @@ namespace Phishing.UI
         }
     }
 
+    /// <summary>
+    /// E-1 상황 카드: 입장 전에 「라운드 n / 3」 + 상황 설명 + 고정 안내를 한 화면에 모아 보여 준다.
+    /// 윗줄(테마·라운드, [✕ 그만두기])은 보이게 둔다.
+    /// </summary>
+    public class SituationCardView
+    {
+        public readonly VisualElement Root;
+        readonly Label round, situation, guide;
+
+        public SituationCardView()
+        {
+            Root = Ui.Box("E-1");
+            Root.style.position = Position.Absolute;
+            Root.style.left = 0; Root.style.right = 0; Root.style.bottom = 0;
+            Root.style.top = 130; // HudView 윗줄 높이
+            Root.style.backgroundColor = Ui.Cream;
+            Ui.Center(Root);
+            Ui.Pad(Root, 40, 120);
+
+            round = Ui.Text("", Ui.Small + 4, Ui.Gray, true);
+            round.style.backgroundColor = Ui.Paper;
+            Ui.Radius(round, 28); Ui.Pad(round, 10, 36);
+            Root.Add(round);
+            Root.Add(Ui.Gap(56));
+
+            var box = Ui.Box();
+            box.style.width = Length.Percent(100);
+            box.style.maxWidth = 1560;
+            box.style.alignItems = Align.Center;
+            situation = Ui.Words(Ui.Text("", Ui.Headline - 8, Ui.Ink, true));
+            box.Add(situation);
+            Root.Add(box);
+            Root.Add(Ui.Gap(64));
+
+            guide = Ui.Text(Txt.GuideSubtitle, Ui.Subtitle - 8, Ui.Red, true);
+            Root.Add(guide);
+            Ui.Show(Root, false);
+        }
+
+        public void Show(int roundIndex, string situationText)
+        {
+            round.text = Txt.RoundOf(roundIndex);
+            Ui.SetText(situation, Ui.Sentences(situationText));
+            Ui.Show(Root, true);
+        }
+
+        public void Hide() => Ui.Show(Root, false);
+    }
+
     /// <summary>B-3 일시정지, Q-1 그만두기 확인, R-0·R-1 세로 화면 덮개.</summary>
     public class OverlayViews
     {

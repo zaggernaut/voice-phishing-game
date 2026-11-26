@@ -205,27 +205,26 @@ namespace Phishing
             ui.Tags.SetNames(theme.job);
             ui.Tags.SetPicked(null);
 
-            // E-1 「라운드 n」
+            // E-1 상황 카드(입장 전): 「라운드 n / 3」 + 상황 설명 + 고정 안내. 안내·상황 음성을 다 들은 뒤 넘어간다.
             Enter(GameState.Intro);
             ui.Hud.SetTop($"{theme.name} · {Txt.RoundOf(round.index)}", true);
             ui.Hud.SetDots(-1);
             ui.Hud.SetSubtitle(HudView.SubMode.Hidden, null, null);
-            ui.Hud.ShowBanner($"라운드 {round.index}", null);
-            yield return Wait(Timing.RoundTitle);
+            ui.Hud.ShowBanner(null, null);
+            ui.SituationCard.Show(round.index, round.situation);
+            yield return PlayAndWait(AudioIds.Situation(theme.id, round.index), round.situation);
+            // 음성 파일이 없을 때는 화면에 보이는 짧은 안내 글 길이만큼 기다린다.
+            yield return PlayAndWait(AudioIds.Sys(AudioIds.GuideE4), Txt.GuideSubtitle);
+            yield return Wait(Timing.AfterNarration);
+            ui.SituationCard.Hide();
 
             // E-2 문 열림, E-3 입장
-            ui.Hud.ShowBanner(null, null);
             yield return stage.PlayEntrance(Paused);
 
-            // E-4 이름표 + 고정 안내 + 상황 안내
+            // E-4 이름표만 잠깐(아래 상자 없음) → 바로 첫 발언
             ui.Tags.SetMode(PeopleTagsView.Mode.Names);
             ui.Tags.SetSpeaker(null, null);
-            // 고정 안내와 상황 안내를 아래 자막 상자 하나에 모은다(가운데 안내판이 캐릭터를 가리지 않게).
-            ui.Hud.SetSubtitle(HudView.SubMode.Narration, Txt.GuideSubtitle, Ui.Sentences(round.situation));
-            yield return PlayAndWait(AudioIds.Sys(AudioIds.GuideE4), Txt.GuideVoice);
-            yield return PlayAndWait(AudioIds.Situation(theme.id, round.index), round.situation);
-            yield return Wait(Timing.AfterNarration);
-            ui.Hud.ShowBanner(null, null);
+            yield return Wait(Timing.NamesOnly);
 
             // B-1-1 ~ B-1-5 한 사람씩
             Enter(GameState.Speaking);
