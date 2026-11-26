@@ -182,7 +182,7 @@ namespace Phishing.UI
             Root.style.top = 130; // HudView 윗줄 높이
             Root.style.backgroundColor = Ui.Cream;
             Ui.Center(Root);
-            Ui.Pad(Root, 40, 120);
+            Ui.Pad(Root, 40, 80);
 
             round = Ui.Text("", Ui.Small + 4, Ui.Gray, true);
             round.style.backgroundColor = Ui.Paper;
@@ -192,7 +192,7 @@ namespace Phishing.UI
 
             var box = Ui.Box();
             box.style.width = Length.Percent(100);
-            box.style.maxWidth = 1560;
+            box.style.maxWidth = 1720; // 「…전화를 받았습니다.」가 80px 한 줄에 들어가는 폭
             box.style.alignItems = Align.Center;
             situation = Ui.Words(Ui.Text("", Ui.Headline - 8, Ui.Ink, true));
             box.Add(situation);
