@@ -64,6 +64,7 @@ namespace Phishing.UI
                 phones[i].style.marginRight = 10;
                 nameRow.Add(phones[i]);
                 names[i] = Ui.Text("", Ui.Small, Ui.Ink, true);
+                names[i].style.whiteSpace = WhiteSpace.NoWrap;
                 names[i].style.backgroundColor = Ui.Paper;
                 Ui.Radius(names[i], 22); Ui.Pad(names[i], 8, 22);
                 Ui.Border(names[i], 4, Ui.Paper);
@@ -110,7 +111,16 @@ namespace Phishing.UI
 
         public void SetNames(string job)
         {
-            for (int i = 0; i < 5; i++) names[i].text = Txt.Person(job, i);
+            // 「공공기관 직원 1」처럼 긴 이름표가 두 줄로 꺾이거나 옆 사람과 겹치지 않게 길이에 따라 글자를 줄인다(최소 36px).
+            int len = Txt.Person(job, 0).Length;
+            int size = len >= 9 ? Ui.Tiny : len >= 8 ? 40 : Ui.Small;
+            for (int i = 0; i < 5; i++)
+            {
+                names[i].text = Txt.Person(job, i);
+                names[i].style.fontSize = size;
+                names[i].style.paddingLeft = len >= 8 ? 14 : 22;
+                names[i].style.paddingRight = len >= 8 ? 14 : 22;
+            }
         }
 
         public void SetLines(string[] texts)
