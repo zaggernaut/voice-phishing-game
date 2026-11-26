@@ -20,6 +20,7 @@ namespace Phishing.UI
 
         const float ColumnWidth = 300f;
         const float VerdictHeight = 150f;
+        const float NamesHeight = 84f;
         const float CharacterHeight = 2.1f;
 
         readonly VisualElement[] columns = new VisualElement[5];
@@ -192,8 +193,11 @@ namespace Phishing.UI
                 Vector2 p = RuntimePanelUtils.CameraTransformWorldToPanel(Root.panel, feet, cam);
                 Vector2 head = RuntimePanelUtils.CameraTransformWorldToPanel(Root.panel, feet + Vector3.up * CharacterHeight, cam);
                 columns[i].style.left = p.x - ColumnWidth / 2f;
-                // 채점 화면에서는 아래쪽을 채점 판이 쓰므로 이름표를 머리 위로 올린다.
-                columns[i].style.top = mode == Mode.Verdict ? head.y - VerdictHeight : p.y + 6f;
+                // 발언 중(Names)에는 아래쪽을 자막 상자가 쓰므로 이름표를 머리 위에 둔다.
+                // 고르기(Choose)에서는 자막 상자가 위로 올라가고 발밑에 대사를 보여 주므로 발밑에 둔다.
+                columns[i].style.top = mode == Mode.Choose ? p.y + 6f
+                                     : mode == Mode.Verdict ? head.y - VerdictHeight
+                                     : head.y - NamesHeight;
                 hits[i].style.left = p.x - 120f;
                 hits[i].style.top = head.y;
                 hits[i].style.height = Mathf.Max(10f, p.y - head.y);
