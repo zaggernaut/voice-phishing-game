@@ -88,7 +88,7 @@ Cursor를 쓰면 같은 내용을 `AGENTS.md`로도 둔다. 사람이 읽어도 
 
 ## 6. 파일 이름 규칙
 
-- 음성(`Resources/Audio/`): `{테마}_r{라운드}_s{대사번호}.mp3` (대사 번호 = 대본 표의 순서, 화면 자리와 다를 수 있음), 상황 안내 `{테마}_r{n}_sit.mp3`, 해설 `{테마}_r{n}_exp.mp3`, 사후 대처 `{테마}_care.mp3`, 고정 안내 `sys_{키}.mp3`. mp3, 모노, 64kbps. 코드에서는 확장자 없이 `Resources.Load<AudioClip>("Audio/pros_r1_s3")`.
+- 음성(`Resources/Audio/`): `{테마}_r{라운드}_s{대사번호}.mp3` (대사 번호 = 대본 표의 순서, 화면 자리와 다를 수 있음), 상황 안내 `{테마}_r{n}_sit.mp3`, 해설 `{테마}_r{n}_exp.mp3`, 사후 대처 `{테마}_care.mp3`, 고정 안내 `sys_{키}.mp3`. mp3, 모노, 128kbps. 코드에서는 확장자 없이 `Resources.Load<AudioClip>("Audio/pros_r1_s3")`.
 - 캐릭터(`Art/`): `char_{테마}.fbx`(T자세, 미터 단위, 앞이 +Z, 1.5만 삼각형 이하, Humanoid). 동작은 Mixamo 「Without Skin」으로 `anim_idle`, `anim_talk`, `anim_walk`, `anim_nod`, `anim_reveal`. 프리팹은 `Resources/Stage/Char_{테마}.prefab`.
 - 애니메이터 파라미터는 `Walk`(bool), `Talk`(bool), `Nod`(trigger), `Reveal`(trigger) 네 개로 고정.
 

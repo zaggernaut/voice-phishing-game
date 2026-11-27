@@ -1,6 +1,6 @@
 # 폴더 주인. PR 에서 이 폴더가 바뀌면 주인에게 리뷰 요청이 갑니다.
+# 모든 파일(*)에 거는 줄은 두지 않습니다: 팀원 PR 마다 승재에게 리뷰 요청 메일이 가지 않게.
 # 강주희·이지원의 GitHub 아이디가 정해지면 아래 주석(#)을 풀고 @아이디 를 넣어 주세요.
-*                                          @zaggernaut
 /unity/Assets/_Project/Scenes/             @zaggernaut
 /unity/Assets/_Project/Scripts/Core/       @zaggernaut
 /unity/ProjectSettings/                    @zaggernaut
