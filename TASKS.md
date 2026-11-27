@@ -41,7 +41,7 @@
 ## 이지원 — 대사·음성 (`Resources/Audio/`, `Resources/Content/`, `Scripts/Content/`, `tools/content_extra.json`)
 
 - [ ] **해설 15줄·사후 대처 카드 확인**: `tools/content_extra.json` 에서 `explanationsDraft`·`aftercareDraft` 가 `true` 인 곳은 초안. 고친 뒤 `false` 로 바꾸고 `python3 tools/build_script_json.py docs/source/대사대본_v3.1.md`
-- [ ] ElevenLabs로 대사 75개 (`pros_r1_s1.mp3` …), 모노 64kbps. 파일 이름 목록 = Unity 메뉴 「누가 사기꾼 → 2. 대본·음성 검사」의 Console 출력
+- [ ] ElevenLabs로 대사 75개 (`pros_r1_s1.mp3` …), 모노 128kbps. 파일 이름 목록 = Unity 메뉴 「누가 사기꾼 → 2. 대본·음성 검사」의 Console 출력
 - [ ] 상황 안내 15개 `_sit`, 고정 안내 6개 `sys_*`, 사후 대처 안내 5개 `_care`
 - [ ] (팀 결정 후) 해설 15개 `_exp`
 - [ ] mp3 를 `Resources/Audio/`에 넣고 메뉴 「3. 음성 가져오기 설정 맞추기」
