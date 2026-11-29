@@ -1,6 +1,8 @@
 # Resources/Stage (강주희)
 게임이 이름으로 찾아서 불러오는 프리팹. 이름을 바꾸면 안 된다.
-- `Char_pros.prefab` `Char_bank.prefab` `Char_card.prefab` `Char_deli.prefab` `Char_pub.prefab`
+- `Char_{테마}_{자리}.prefab` : 테마마다 서로 다른 캐릭터 5개. 자리 = 화면 왼쪽부터 1~5 (예: `Char_pros_1` … `Char_pros_5`)
+  - 외모는 화면 자리에 묶이고, 사기꾼·진짜 역할은 라운드마다 섞인다. 그래서 외모로는 사기꾼을 알 수 없다
+  - 자리별 프리팹이 없으면 `Char_{테마}.prefab` 하나를 다섯 자리 모두에 쓴다 (테마: `pros` `bank` `card` `deli` `pub`)
   - 발밑이 원점(0,0,0), 앞이 +Z, 키 약 1.7m, 자식 어딘가에 Animator
 - `Room.prefab` (선택) : 안에 문 경첩 위치에 빈 오브젝트 `DoorHinge`, 그 아래 문 모델
 없으면 캡슐·상자로 대신 그린다(가짜 무대). 자리 좌표: x = -4.4, -2.2, 0, 2.2, 4.4 (z = 0), 문은 (0, 0, 4).

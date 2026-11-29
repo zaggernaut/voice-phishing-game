@@ -9,7 +9,7 @@ Cursor를 쓰면 같은 내용을 `AGENTS.md`로도 둔다. 사람이 읽어도 
 어르신(60대 이상)을 위한 보이스피싱 예방 게임. Unity 6로 만들어 WebGL로 배포하고, 휴대폰 브라우저에서 가로 화면, 손가락 터치로만 조작한다. 데모 영상은 PC 빌드로 녹화해도 된다.
 
 - 테마 5개(검찰·경찰 `pros`, 은행·대출 `bank`, 카드사 `card`, 택배·등기 `deli`, 공공기관 `pub`) × 라운드 3개.
-- 라운드마다 같은 외모의 5명이 한 사람씩 한 마디(음성 + 자막). 진짜 직원 4명 + 사기꾼 1명.
+- 라운드마다 같은 직업의 5명(테마마다 서로 다른 캐릭터 5개)이 한 사람씩 한 마디(음성 + 자막). 진짜 직원 4명 + 사기꾼 1명. 외모는 화면 자리에 묶이고 역할은 섞이므로 겉모습으로는 알 수 없다.
 - 다 들은 뒤 사기꾼 1명을 고르면 바로 채점: 위험했던 말 + 해설 + 「끊고, 확인하고, 알린다.」
 - 3라운드 뒤 「이미 속았다면」 카드 3장 순서 맞추기, 그 뒤 테마 결과.
 - 화면은 44개이고 `docs/screens.md`에 화면 ID와 그 화면을 그리는 코드 위치가 있다. **화면 ID가 기준이다.**
@@ -89,7 +89,7 @@ Cursor를 쓰면 같은 내용을 `AGENTS.md`로도 둔다. 사람이 읽어도 
 ## 6. 파일 이름 규칙
 
 - 음성(`Resources/Audio/`): `{테마}_r{라운드}_s{대사번호}.mp3` (대사 번호 = 대본 표의 순서, 화면 자리와 다를 수 있음), 상황 안내 `{테마}_r{n}_sit.mp3`, 해설 `{테마}_r{n}_exp.mp3`, 사후 대처 `{테마}_care.mp3`, 고정 안내 `sys_{키}.mp3`. mp3, 모노, 128kbps. 코드에서는 확장자 없이 `Resources.Load<AudioClip>("Audio/pros_r1_s3")`.
-- 캐릭터(`Art/`): `char_{테마}.fbx`(T자세, 미터 단위, 앞이 +Z, 1.5만 삼각형 이하, Humanoid). 동작은 Mixamo 「Without Skin」으로 `anim_idle`, `anim_talk`, `anim_walk`, `anim_nod`, `anim_reveal`. 프리팹은 `Resources/Stage/Char_{테마}.prefab`.
+- 캐릭터(`Art/`): `char_{테마}_{1~5}.fbx`(T자세, 미터 단위, 앞이 +Z, 1.5만 삼각형 이하, Humanoid). 동작은 Mixamo 「Without Skin」으로 `anim_idle`, `anim_talk`, `anim_walk`, `anim_nod`, `anim_reveal`. 프리팹은 `Resources/Stage/Char_{테마}_{자리}.prefab`(자리 = 화면 왼쪽부터 1~5). 자리별 프리팹이 없으면 `Char_{테마}.prefab` 하나를 다섯 자리에 쓰고, 그것도 없으면 캡슐.
 - 애니메이터 파라미터는 `Walk`(bool), `Talk`(bool), `Nod`(trigger), `Reveal`(trigger) 네 개로 고정.
 
 ## 7. 빌드

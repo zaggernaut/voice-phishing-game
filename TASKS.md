@@ -30,11 +30,11 @@
 ## 강주희 — 캐릭터·방 (`Art/`, `Resources/Stage/`, `Scripts/Stage/`)
 
 - [ ] CONTRIBUTING 「처음 한 번」 + 연습 씬 `Scenes/Sandbox_주희.unity` 만들기 (빈 오브젝트 이름 `NoGameRoot` 넣기)
-- [ ] 검찰 캐릭터 `Art/char_pros.fbx` 가져오기 → Inspector Rig 탭 → Animation Type = Humanoid → Apply
+- [ ] 검찰 캐릭터 5명 `Art/char_pros_1~5.fbx` 가져오기 → Inspector Rig 탭 → Animation Type = Humanoid → Apply
 - [ ] Mixamo 동작 5개 `anim_idle / talk / walk / nod / reveal` (Without Skin) → 같은 방법으로 Humanoid
 - [ ] `Art/Char.controller` 만들기: 파라미터 `Walk`(Bool) `Talk`(Bool) `Nod`(Trigger) `Reveal`(Trigger), 상태 idle↔walk↔talk, Any State→nod·reveal
-- [ ] 프리팹 `Resources/Stage/Char_pros.prefab` (발밑 원점, 앞 +Z) → Main 씬 Play 하면 캡슐 대신 이 캐릭터가 나옴
-- [ ] 나머지 4테마 `Char_bank / card / deli / pub`
+- [ ] 프리팹 `Resources/Stage/Char_pros_1` ~ `Char_pros_5.prefab` (발밑 원점, 앞 +Z, 자리 = 화면 왼쪽부터) → Main 씬 Play 하면 캡슐 대신 이 캐릭터들이 나옴
+- [ ] 나머지 4테마 `Char_bank_1~5 / card / deli / pub` (5개가 없으면 `Char_{테마}` 하나로도 돈다)
 - [ ] (선택) 방 `Resources/Stage/Room.prefab` + 문 경첩 빈 오브젝트 `DoorHinge`
 - 자세한 규칙: [Resources/Stage/README.md](unity/Assets/_Project/Resources/Stage/README.md), [Art/README.md](unity/Assets/_Project/Art/README.md)
 

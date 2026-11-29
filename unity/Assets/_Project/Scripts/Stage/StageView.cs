@@ -5,7 +5,9 @@ namespace Phishing.Stage
 {
     /// <summary>
     /// 진짜 무대(강주희 담당). 가짜 무대(MockStage)를 상속해서 에셋이 있으면 에셋을 쓰고, 없으면 캡슐로 돌아간다.
-    /// - 캐릭터: Resources/Stage/Char_{테마}.prefab (발밑 원점, 앞 +Z, Animator 포함)
+    /// - 캐릭터: Resources/Stage/Char_{테마}_{자리}.prefab (자리 = 화면 왼쪽부터 1~5. 발밑 원점, 앞 +Z, Animator 포함)
+    ///   자리별 프리팹이 없으면 Char_{테마}.prefab 하나를 그 자리에 쓰고, 그것도 없으면 캡슐.
+    ///   외모는 화면 자리에 묶이고 역할(사기꾼·진짜)은 라운드마다 섞이므로 겉모습으로는 사기꾼을 알 수 없다.
     /// - 방:     Resources/Stage/Room.prefab (선택. 안에 "DoorHinge" 라는 이름의 빈 오브젝트가 있으면 문으로 돌린다)
     /// - Animator 파라미터: Walk(bool) Talk(bool) Nod(trigger) Reveal(trigger)
     /// 자리·문 좌표는 MockStage.SlotX(-4.4, -2.2, 0, 2.2, 4.4) / MockStage.DoorPos(0,0,4) 를 따른다. 바꾸려면 SlotPosition 을 override.
@@ -14,13 +16,22 @@ namespace Phishing.Stage
     {
         protected override GameObject CreateCharacter(string id, int slot)
         {
-            var prefab = Resources.Load<GameObject>("Stage/Char_" + id);
+            string name = CharPrefabName(id, slot);
+            var prefab = Resources.Load<GameObject>("Stage/" + name);
+            if (prefab == null)
+            {
+                name = "Char_" + id;
+                prefab = Resources.Load<GameObject>("Stage/" + name);
+            }
             if (prefab == null) return base.CreateCharacter(id, slot);
             var go = Instantiate(prefab);
             if (go.GetComponentInChildren<Animator>() == null)
-                Debug.LogWarning($"[StageView] Char_{id} 프리팹에 Animator 가 없어요. 움직임 없이 진행합니다.");
+                Debug.LogWarning($"[StageView] {name} 프리팹에 Animator 가 없어요. 움직임 없이 진행합니다.");
             return go;
         }
+
+        /// <summary>자리별 캐릭터 프리팹 이름. slot 은 0~4, 파일 번호는 1~5. 예: ("pros", 0) → "Char_pros_1"</summary>
+        public static string CharPrefabName(string themeId, int slot) => $"Char_{themeId}_{slot + 1}";
 
         protected override void BuildRoom()
         {
