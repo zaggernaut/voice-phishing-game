@@ -21,7 +21,7 @@ unity/Assets/_Project/
   Scripts/Tests/     EditMode 테스트                                                       (모두)
   Resources/Content/script.json   대본 데이터(자동 생성)
   Resources/Audio/   mp3                                                                   (이지원)
-  Resources/Stage/   Char_{테마}.prefab, Room.prefab                                        (강주희)
+  Resources/Stage/   Char_{테마}_{1~5}.prefab, Room.prefab                                  (강주희)
   Resources/Fonts/   Noto Sans KR (쓰는 글자만)
 tools/               대본 → json, 글꼴 줄이기, 검사, Smart Merge 연결
 docs/                화면 표, 결정 기록, 대본 원본
@@ -31,6 +31,6 @@ game/                예전 React 시험판(더 이상 쓰지 않음)
 ## 지금 되는 것
 
 에셋 없이도 처음(L-0)부터 테마 결과(G-e)까지 44개 화면이 모두 돕니다. 캐릭터는 캡슐, 음성은 자막 시간 기다림으로 대신하고,
-`Resources/Stage/Char_pros.prefab`이나 `Resources/Audio/pros_r1_s1.mp3`를 넣으면 그 부분만 진짜로 바뀝니다.
+`Resources/Stage/Char_pros_1.prefab`(자리별 1~5)이나 `Resources/Audio/pros_r1_s1.mp3`를 넣으면 그 부분만 진짜로 바뀝니다.
 
 시연용 단축키(PC): `F1` 대본 순서 고정 + 테마 화면에서 `1·2·3`으로 시작 라운드, `F2` 음성 실패(B-4) 흉내, `N` 지금 음성 건너뛰기.

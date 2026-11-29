@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using Phishing.Content;
 using Phishing.Core;
+using Phishing.Stage;
 
 namespace Phishing.Tests
 {
@@ -118,6 +119,14 @@ namespace Phishing.Tests
                     var order = RoundShuffler.Shuffle(r.lines, rng);
                     Assert.IsTrue(RoundShuffler.IsValid(order, r.lines), $"{t.id} R{r.index}");
                 }
+        }
+
+        [Test]
+        public void StageView_CharPrefabName_IsPerSlot_OneBased()
+        {
+            Assert.AreEqual("Char_pros_1", StageView.CharPrefabName("pros", 0));
+            Assert.AreEqual("Char_pros_5", StageView.CharPrefabName("pros", 4));
+            Assert.AreEqual("Char_bank_3", StageView.CharPrefabName("bank", 2));
         }
     }
 }
