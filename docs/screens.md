@@ -17,7 +17,7 @@
 | E-1 | 「라운드 n」 + 닫힌 문 (섞기는 여기서) | Intro | GameFlow.RoundRoutine, HudView.ShowBanner | ✅ |
 | E-2 | 문 열림 | Intro | IStage.PlayEntrance | ✅ (가짜 문) |
 | E-3 | 다섯 명이 걸어 들어옴 | Intro | IStage.PlayEntrance | ✅ (캡슐) |
-| E-4 | 이름표 + 고정 안내 + 상황 안내 | Intro | PeopleTagsView(Names) + Hud | ✅ |
+| E-4 | 이름표 + 고정 안내 + 상황 안내(글자) + 5초 세기, 화면을 누르면 바로 시작 | Intro | PeopleTagsView(Names) + Hud | ✅ |
 | B-1-1~5 | n번 발언(자막, 진행 점, 전화 아이콘, [↺ 다시 듣기][Ⅱ 일시정지]) | Speaking | GameFlow.SpeakRoutine, HudView.SetSubtitle(Speaking) | ✅ |
 | B-2 | 다시 듣는 중 | Speaking | SpeakRoutine(replayRequested) | ✅ |
 | B-3 | 일시정지 덮개 [▶ 계속하기] | (덮개) | OverlayViews.Pause + PauseState.User | ✅ |
@@ -48,4 +48,4 @@
 
 ## 시간 규칙 (`Scripts/Core/Timing.cs`)
 
-E-1 2초 · E-2 1초 · E-3 2.5초 · E-4 안내 음성 뒤 1초 · 발언 사이 1.5초 · D-0 1.5초 · 자막만 = max(4초, 글자 수×0.3초) · 재안내 20초 뒤, 그 뒤 40초마다 최대 3번(C-1, H-0, H-1).
+E-1 2초 · E-2 1초 · E-3 2.5초 · E-4 5초 세기(누르면 바로) · 발언 사이 1.5초 · D-0 1.5초 · 자막만 = max(4초, 글자 수×0.3초) · 재안내 20초 뒤, 그 뒤 40초마다 최대 3번(C-1, H-0, H-1).

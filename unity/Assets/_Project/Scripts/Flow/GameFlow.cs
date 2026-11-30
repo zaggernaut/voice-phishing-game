@@ -42,6 +42,7 @@ namespace Phishing
 
         // 입력 신호 (코루틴이 읽음)
         bool replayRequested, skipRequested, confirmRequested, nextRequested;
+        bool introTapped;
         int? chooseReplaySlot;
         bool choosingBusy;
         float idleTimer;
@@ -58,6 +59,7 @@ namespace Phishing
         void Wire()
         {
             ui.AnyPointerDown += () => idleTimer = 0f;
+            ui.Hud.IntroTapped += () => { if (State == GameState.Intro && !pause.IsPaused) introTapped = true; };
             ui.Loading.RetryPressed += () => GoLoading();
             ui.Start.StartPressed += () => GoThemeSelect();
             ui.ThemeSelect.BackPressed += () => GoStart();
@@ -225,14 +227,11 @@ namespace Phishing
             yield return stage.PlayEntrance(Paused);
             Shot(CameraDirector.Shot.Close); // 다 들어오면 가까이
 
-            // E-4 이름표 + 고정 안내 + 상황 안내
+            // E-4 이름표 + 고정 안내 + 상황 안내: 글자로 보여 주고 5,4,3,2,1 센 뒤 첫 발언. 화면을 누르면 바로 시작 (11-30 결정, 음성 없음)
             ui.Tags.SetMode(PeopleTagsView.Mode.Names);
             ui.Tags.SetSpeaker(null, null);
             ui.Hud.ShowBanner(null, Txt.GuideSubtitle);
-            ui.Hud.SetSubtitle(HudView.SubMode.Narration, null, round.situation);
-            yield return PlayAndWait(AudioIds.Sys(AudioIds.GuideE4), Txt.GuideVoice);
-            yield return PlayAndWait(AudioIds.Situation(theme.id, round.index), round.situation);
-            yield return Wait(Timing.AfterNarration);
+            yield return IntroCountdown(round.situation);
             ui.Hud.ShowBanner(null, null);
 
             // B-1-1 ~ B-1-5 한 사람씩
@@ -286,6 +285,29 @@ namespace Phishing
             }
             session.NextRound();
             Run(RoundRoutine());
+        }
+
+        /// <summary>E-4 세기. 멈춘 동안은 흐르지 않고, 화면(버튼 밖)을 누르면 바로 끝난다.</summary>
+        IEnumerator IntroCountdown(string situation)
+        {
+            introTapped = false;
+            ui.Hud.SetIntroTapEnabled(true);
+            float t = 0f;
+            int shown = -1;
+            while (t < Timing.IntroCountdown && !skipRequested && !introTapped)
+            {
+                int left = Mathf.Max(1, Mathf.CeilToInt(Timing.IntroCountdown - t));
+                if (left != shown)
+                {
+                    shown = left;
+                    ui.Hud.SetSubtitle(HudView.SubMode.Narration, Txt.IntroCountdown(left), situation);
+                }
+                yield return null;
+                if (!pause.IsPaused) t += Time.unscaledDeltaTime;
+            }
+            ui.Hud.SetIntroTapEnabled(false);
+            skipRequested = false;
+            introTapped = false;
         }
 
         IEnumerator SpeakRoutine(int slot)

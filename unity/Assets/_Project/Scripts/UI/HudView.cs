@@ -12,6 +12,8 @@ namespace Phishing.UI
     {
         public readonly VisualElement Root;
         public event Action QuitPressed, ReplayPressed, PausePressed, ConfirmPressed;
+        /// <summary>E-4 세기 중 화면(버튼 밖)을 눌렀을 때.</summary>
+        public event Action IntroTapped;
 
         readonly Label topLabel;
         readonly Button quitButton;
@@ -26,12 +28,19 @@ namespace Phishing.UI
         readonly Button replayButton, pauseButton, confirmButton;
         readonly Label failBand;
         readonly Label demoBadge;
+        readonly VisualElement introTap;
 
         public HudView()
         {
             Root = Ui.Box("HUD");
             Ui.Fill(Root);
             Root.pickingMode = PickingMode.Ignore;
+
+            // E-4 세기 중에만 켜는 투명한 전체 화면 판. 윗줄([✕ 그만두기])보다 아래에 깔려서 버튼은 그대로 눌린다.
+            introTap = Ui.Box("IntroTap");
+            Ui.Fill(introTap);
+            introTap.RegisterCallback<PointerDownEvent>(_ => IntroTapped?.Invoke());
+            Root.Add(introTap);
 
             // 윗줄
             var top = Ui.Box("TopBar");
@@ -137,6 +146,7 @@ namespace Phishing.UI
 
         public void HideAll()
         {
+            Ui.Show(introTap, false);
             Ui.Show(failBand, false);
             Ui.Show(dotsBox, false);
             Ui.Show(banner, false);
@@ -198,6 +208,9 @@ namespace Phishing.UI
             Ui.Show(speakControls, mode == SubMode.Speaking);
             Ui.Show(confirmButton, mode == SubMode.Choose);
         }
+
+        /// <summary>E-4 세기 중 「화면을 누르면 바로 시작」 받기.</summary>
+        public void SetIntroTapEnabled(bool on) => Ui.Show(introTap, on);
 
         public void SetSoundFail(bool on) => Ui.Show(failBand, on);
         public void SetConfirmEnabled(bool on) => Ui.Enable(confirmButton, on);

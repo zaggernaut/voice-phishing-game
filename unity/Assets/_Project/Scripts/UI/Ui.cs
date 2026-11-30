@@ -187,6 +187,7 @@ namespace Phishing.UI
         public const string SoundFail = "소리가 나오지 않아요. 자막을 읽어 주세요";
         public const string GuideSubtitle = "각자 걸어온 전화예요. 이 중 한 명이 사기꾼! 다 듣고 골라 주세요.";
         public const string GuideVoice = "다섯 사람이 각각 나에게 전화를 걸어왔다고 생각해 보세요. 이 중 한 명은 사기꾼이에요. 다 듣고 골라 주세요.";
+        public static string IntroCountdown(int n) => $"{n}초 뒤에 첫 전화가 와요 · 화면을 누르면 바로 시작";
         public const string ChooseTitle = "누가 사기꾼일까?";
         public const string ChooseGuide = "사기꾼이라고 생각하는 사람을 눌러 주세요.";
         public const string Confirm = "확인";
