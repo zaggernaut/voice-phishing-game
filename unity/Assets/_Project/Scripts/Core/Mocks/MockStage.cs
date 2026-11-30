@@ -39,13 +39,16 @@ namespace Phishing.Core.Mocks
 
         // ───────────── IStage ─────────────
 
-        public void LoadTheme(string id)
+        public void LoadTheme(string id) => LoadTheme(id, null);
+
+        public void LoadTheme(string id, int[] charOfSlot)
         {
             Clear();
             themeId = id;
             for (int i = 0; i < 5; i++)
             {
-                var go = CreateCharacter(id, i);
+                int who = charOfSlot != null && charOfSlot.Length == 5 ? charOfSlot[i] : i;
+                var go = CreateCharacter(id, who); // who = 캐릭터 번호(0~4). 자리 i 에 세운다
                 go.name = $"Char_{id}_{i + 1}";
                 go.transform.SetParent(transform, false);
                 go.transform.position = DoorPos + new Vector3((i - 2) * 0.3f, 0f, -0.6f - i * 0.05f);
@@ -176,7 +179,7 @@ namespace Phishing.Core.Mocks
 
         protected virtual Vector3 SlotPosition(int slot) => new Vector3(SlotX[slot], 0f, 0f);
 
-        /// <summary>캐릭터 하나. 발밑이 (0,0,0), 앞이 +Z 인 오브젝트를 돌려준다.</summary>
+        /// <summary>캐릭터 하나(slot = 캐릭터 번호 0~4, Char_{테마}_{slot+1}). 발밑이 (0,0,0), 앞이 +Z 인 오브젝트를 돌려준다.</summary>
         protected virtual GameObject CreateCharacter(string id, int slot)
         {
             var root = new GameObject();

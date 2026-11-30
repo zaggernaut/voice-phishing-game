@@ -209,7 +209,8 @@ namespace Phishing
             replayRequested = skipRequested = confirmRequested = nextRequested = false;
             chooseReplaySlot = null;
 
-            stage.LoadTheme(theme.id);
+            // 목소리 성별에 맞는 캐릭터를 자리마다 세운다(Resources/Casting.json, 없으면 자리 n = 캐릭터 n)
+            stage.LoadTheme(theme.id, Casting.Assign(theme.id, round.index, order, DemoMode ? null : rng));
             Shot(CameraDirector.Shot.Wide); // 입장은 문이 보이게 넓게
             ui.Tags.SetNames(theme.job);
             ui.Tags.SetPicked(null);
