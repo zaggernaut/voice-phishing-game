@@ -8,7 +8,7 @@ namespace Phishing.Core.Mocks
     /// <summary>
     /// 가짜 무대: 기본 도형으로 방·문·캐릭터(캡슐 5개)를 만든다. 에셋이 하나도 없어도 게임 전체가 돈다.
     /// 진짜 무대(Scripts/Stage/StageView)는 이 클래스를 상속해서 CreateCharacter·BuildRoom·On* 만 바꾼다.
-    /// 좌표: 미터, 캐릭터는 z=0 줄에 x = -4.4 ~ 4.4 (2.2m 간격), 문은 뒤쪽(z=+4) 가운데, 카메라는 z=-10.4 에서 앞을 본다.
+    /// 좌표: 미터, 캐릭터는 z=0 줄에 x = -4.4 ~ 4.4 (2.2m 간격), 문은 뒤쪽(z=+4) 가운데, 카메라는 z=-10.4 ~ -7.9 에서 앞을 본다(장면별 위치는 Flow/CameraDirector).
     /// </summary>
     public class MockStage : MonoBehaviour, IStage
     {

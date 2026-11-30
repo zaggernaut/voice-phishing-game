@@ -24,6 +24,10 @@ namespace Phishing
         public bool DemoMode { get; private set; }
         public PauseState Pause => pause;
 
+        /// <summary>카메라 장면(GameRoot 가 넣어 줌). 없으면(테스트 등) 카메라는 움직이지 않는다.</summary>
+        public CameraDirector Shots { get; set; }
+        void Shot(CameraDirector.Shot shot, int? slot = null, bool snap = false) => Shots?.Set(shot, slot, snap);
+
         Coroutine routine;
         readonly System.Random rng = new System.Random();
 
@@ -164,6 +168,7 @@ namespace Phishing
             choosingBusy = false;
             pause.Remove(PauseState.Quit); pause.Remove(PauseState.User);
             Ui.Show(ui.Overlays.Quit, false); Ui.Show(ui.Overlays.Pause, false);
+            Shot(CameraDirector.Shot.Wide, null, true);
             Enter(GameState.Start);
         }
 
@@ -175,6 +180,7 @@ namespace Phishing
             session = null;
             selectedTheme = null;
             demoStartRound = 0;
+            Shot(CameraDirector.Shot.Wide, null, true);
             Enter(GameState.ThemeSelect); // T-1 (끝낸 테마가 있으면 T-3 표시)
             ui.ThemeSelect.Refresh(null, DemoMode);
         }
@@ -202,6 +208,7 @@ namespace Phishing
             chooseReplaySlot = null;
 
             stage.LoadTheme(theme.id);
+            Shot(CameraDirector.Shot.Wide); // 입장은 문이 보이게 넓게
             ui.Tags.SetNames(theme.job);
             ui.Tags.SetPicked(null);
 
@@ -216,6 +223,7 @@ namespace Phishing
             // E-2 문 열림, E-3 입장
             ui.Hud.ShowBanner(null, null);
             yield return stage.PlayEntrance(Paused);
+            Shot(CameraDirector.Shot.Close); // 다 들어오면 가까이
 
             // E-4 이름표 + 고정 안내 + 상황 안내
             ui.Tags.SetMode(PeopleTagsView.Mode.Names);
@@ -254,6 +262,7 @@ namespace Phishing
             int pick = picked ?? -1;
             bool ok = session.Judge(pick, scamSlot);
             stage.Reveal(scamSlot, pick);
+            Shot(CameraDirector.Shot.Wide); // 머리 위 판정 표시 + 아래 채점 판 자리
             ui.Tags.ShowVerdict(scamSlot, Job);
             ui.Tags.SetPicked(pick);
             ui.Hud.SetSubtitle(HudView.SubMode.Hidden, null, null);
@@ -288,6 +297,7 @@ namespace Phishing
             {
                 replayRequested = false;
                 stage.SetSpeaker(slot);
+                Shot(CameraDirector.Shot.Focus, slot); // 말하는 사람 쪽으로 줌인 (발언 사이에도 그대로 두고 다음 사람으로 바로 옮김)
                 ui.Tags.SetSpeaker(slot, replaying ? Txt.Replaying : Txt.Speaking);
                 ui.Hud.SetDots(slot);
                 ui.Hud.SetSubtitle(HudView.SubMode.Speaking, $"☎ {Txt.Person(Job, slot)} · {(replaying ? Txt.Replaying : Txt.Speaking)}", line.text);
@@ -323,6 +333,7 @@ namespace Phishing
         {
             Enter(GameState.Choose);
             stage.SetSpeaker(null);
+            Shot(CameraDirector.Shot.Choose); // 발밑 대사 상자 자리가 남게 조금 뒤로
             stage.SetSelectable(true);
             stage.SetSelected(null);
             var texts = new string[5];
