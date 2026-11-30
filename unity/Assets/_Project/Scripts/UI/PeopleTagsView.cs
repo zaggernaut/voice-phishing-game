@@ -18,7 +18,10 @@ namespace Phishing.UI
         public event Action<int> Picked;
         public event Action<int> ReplayPressed;
 
-        const float ColumnWidth = 300f;
+        const float ColumnWidth = 330f;     // 고르기 화면 사람 간격(약 350px)보다 조금 좁게 → 옆 상자와 20px 띄움
+        const float LineBorder = 4f;
+        const float LinePadV = 10f, LinePadH = 12f;
+        const float BottomMargin = 12f;      // 고르기 화면에서 [다시 듣기]가 화면 밑으로 잘리지 않게 남기는 여백
         const float VerdictHeight = 150f;
         const float CharacterHeight = 2.1f;
 
@@ -80,7 +83,9 @@ namespace Phishing.UI
 
                 lineText[i] = Ui.Text("", 26, Ui.Ink);
                 lineText[i].style.backgroundColor = new Color(1f, 1f, 1f, 0.94f);
-                Ui.Radius(lineText[i], 16); Ui.Pad(lineText[i], 10, 12);
+                Ui.Radius(lineText[i], 16); Ui.Pad(lineText[i], LinePadV, LinePadH);
+                Ui.Border(lineText[i], LineBorder, Ui.Ink); // 진한 테두리: 옆 사람 대사와 헷갈리지 않게
+                lineText[i].RegisterCallback<GeometryChangedEvent>(_ => EqualizeLineHeights());
                 lineText[i].style.marginTop = 8;
                 lineText[i].style.unityTextAlign = TextAnchor.UpperLeft;
                 lineText[i].style.alignSelf = Align.Stretch;
@@ -114,6 +119,28 @@ namespace Phishing.UI
         public void SetLines(string[] texts)
         {
             for (int i = 0; i < 5; i++) lineText[i].text = texts[i];
+            EqualizeLineHeights();
+        }
+
+        /// <summary>다섯 대사 상자 높이를 가장 긴 대사에 맞춘다(상자 크기가 들쭉날쭉하지 않게).</summary>
+        void EqualizeLineHeights()
+        {
+            if (mode != Mode.Choose) return;
+            float max = 0f;
+            for (int i = 0; i < 5; i++)
+            {
+                float w = lineText[i].layout.width - (LinePadH + LineBorder) * 2f;
+                if (float.IsNaN(w) || w <= 0f) return; // 아직 배치 전: 배치가 끝나면 GeometryChangedEvent 로 다시 온다
+                var size = lineText[i].MeasureTextSize(lineText[i].text, w, VisualElement.MeasureMode.Exactly, 0f, VisualElement.MeasureMode.Undefined);
+                max = Mathf.Max(max, size.y);
+            }
+            float h = Mathf.Ceil(max + (LinePadV + LineBorder) * 2f);
+            for (int i = 0; i < 5; i++)
+            {
+                var cur = lineText[i].style.height;
+                if (cur.keyword == StyleKeyword.Undefined && Mathf.Abs(cur.value.value - h) < 0.5f) continue;
+                lineText[i].style.height = h;
+            }
         }
 
         public void SetMode(Mode m)
@@ -133,6 +160,7 @@ namespace Phishing.UI
                 names[i].style.opacity = 1f;
             }
             RefreshPick();
+            EqualizeLineHeights();
         }
 
         /// <summary>말하는 사람 표시. slot 이 null 이면 모두 보통.</summary>
@@ -179,6 +207,7 @@ namespace Phishing.UI
                 Ui.Show(pickChip[i], me && (mode == Mode.Choose || mode == Mode.Verdict));
                 Ui.Border(names[i], 4, me && mode != Mode.Names ? Ui.Blue : (mode == Mode.Choose ? Ui.BlueSoft : Ui.Paper));
                 names[i].style.backgroundColor = me && mode == Mode.Choose ? Ui.BlueSoft : Ui.Paper;
+                Ui.Border(lineText[i], LineBorder, me ? Ui.Blue : Ui.Ink); // 고른 사람 대사는 파란 테두리
             }
         }
 
@@ -186,14 +215,27 @@ namespace Phishing.UI
         public void UpdatePositions(Camera cam, Func<int, Vector3> anchor)
         {
             if (mode == Mode.Hidden || cam == null || Root.panel == null) return;
+            float panelW = Root.layout.width, panelH = Root.layout.height;
+            // 고르기 화면: 가장 긴 줄(「내가 고름」·「다시 듣는 중」 표시 포함) 기준으로 다섯 줄을 똑같이 올려 높이를 맞춘다.
+            float colH = 0f;
+            if (mode == Mode.Choose)
+                for (int i = 0; i < 5; i++) { float h = columns[i].layout.height; if (!float.IsNaN(h)) colH = Mathf.Max(colH, h); }
             for (int i = 0; i < 5; i++)
             {
                 Vector3 feet = anchor(i);
                 Vector2 p = RuntimePanelUtils.CameraTransformWorldToPanel(Root.panel, feet, cam);
                 Vector2 head = RuntimePanelUtils.CameraTransformWorldToPanel(Root.panel, feet + Vector3.up * CharacterHeight, cam);
-                columns[i].style.left = p.x - ColumnWidth / 2f;
+                float left = p.x - ColumnWidth / 2f;
                 // 채점 화면에서는 아래쪽을 채점 판이 쓰므로 이름표를 머리 위로 올린다.
-                columns[i].style.top = mode == Mode.Verdict ? head.y - VerdictHeight : p.y + 6f;
+                float top = mode == Mode.Verdict ? head.y - VerdictHeight : p.y + 6f;
+                if (mode == Mode.Choose)
+                {
+                    // 고르기 화면: 이름표 + 대사 + [다시 듣기]가 화면 안에 다 들어오게 아래·옆 끝을 막는다.
+                    if (colH > 0f && !float.IsNaN(panelH)) top = Mathf.Min(top, panelH - colH - BottomMargin);
+                    if (!float.IsNaN(panelW)) left = Mathf.Clamp(left, 8f, Mathf.Max(8f, panelW - ColumnWidth - 8f));
+                }
+                columns[i].style.left = left;
+                columns[i].style.top = top;
                 hits[i].style.left = p.x - 120f;
                 hits[i].style.top = head.y;
                 hits[i].style.height = Mathf.Max(10f, p.y - head.y);
