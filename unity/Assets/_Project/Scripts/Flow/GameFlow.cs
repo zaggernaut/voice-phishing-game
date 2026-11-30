@@ -278,6 +278,15 @@ namespace Phishing
             nextRequested = false;
             while (!nextRequested) yield return null;
 
+            // D 2단계: 「끊고, 확인하고, 알린다.」 (음성 파일이 있으면 다 들은 뒤 버튼을 켠다)
+            ui.RoundResult.SetStep(2);
+            ui.RoundResult.SetNextEnabled(false);
+            if (Resources.Load<AudioClip>("Audio/" + AudioIds.Sys(AudioIds.Motto)) != null)
+                yield return PlayAndWait(AudioIds.Sys(AudioIds.Motto), content.Data.motto);
+            ui.RoundResult.SetNextEnabled(true);
+            nextRequested = false;
+            while (!nextRequested) yield return null;
+
             if (session.IsLastRound)
             {
                 Run(AftercareRoutine());
