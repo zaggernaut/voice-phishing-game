@@ -180,6 +180,9 @@ namespace Phishing.UI
                 bool choose = m == Mode.Choose;
                 columns[i].pickingMode = choose ? PickingMode.Position : PickingMode.Ignore;
                 hits[i].pickingMode = choose ? PickingMode.Position : PickingMode.Ignore;
+                // 고르기 화면에서만 사람(몸·이름표·대사) 위 커서가 조준경 (12-02)
+                columns[i].EnableInClassList(Ui.AimClass, choose);
+                hits[i].EnableInClassList(Ui.AimClass, choose);
                 Ui.Show(lineText[i], choose);
                 Ui.Show(replay[i], choose);
                 Ui.Show(verdictChip[i], m == Mode.Verdict);

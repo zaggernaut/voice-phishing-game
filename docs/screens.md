@@ -43,7 +43,7 @@
 | H-10 | 찬 칸 위 → 주황 「바꾸기」 → 자리 바꿈 | Aftercare | PlaceInto | ✅ |
 | H-8 | 「올바른 순서예요!」 | AftercareResult | ShowResult(true) | ✅ |
 | H-9 | 「순서가 조금 달라요.」 내 순서 / 올바른 순서 비교 | AftercareResult | ShowResult(false) | ✅ |
-| G-e | 테마 결과(○/×, 위험 구절 3개 다시 보기) [처음으로][다른 테마] | ThemeResult | ThemeResultView | ✅ |
+| G-e | 테마 결과(○/×, 위험 구절 3개 다시 보기) [처음으로][다른 테마]. 라운드 칸이 효과음과 함께 하나씩 나오고, 위험 구절·버튼이 마지막에 올라옴 | ThemeResult | ThemeResultView | ✅ |
 | Q-1 | 「연습을 그만둘까요?」 [계속하기][그만두기] | (덮개) | OverlayViews.Quit + PauseState.Quit | ✅ |
 
 ## 시간 규칙 (`Scripts/Core/Timing.cs`)

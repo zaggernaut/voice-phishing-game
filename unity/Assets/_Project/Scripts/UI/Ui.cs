@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -83,7 +84,141 @@ namespace Phishing.UI
             Radius(b, height * 0.22f);
             ApplyFont(b, true);
             Paint(b, kind);
+            AddPressEffect(b);
             return b;
+        }
+
+        // ───────── 버튼 반응 · 마우스 커서 (12-01) ─────────
+
+        /// <summary>이 이름표가 붙은 요소가 「누를 수 있는 것」: 누르면 진해지고, 마우스를 올리면 살짝 커진다.</summary>
+        public const string PressClass = "press";
+        const float HoverScale = 1.05f;   // 마우스를 올렸을 때
+        const float PressDarken = 0.78f;  // 눌렀을 때 바탕색 밝기(78%)
+        static VisualElement hovered;
+
+        /// <summary>버튼 반응: 누르는 동안 바탕색이 진해졌다가 떼면 원래대로 밝아진다(0.12초 부드럽게).
+        /// 마우스를 올렸을 때 커지는 것은 SetPointer 가 맡는다(UiRoot.Tick 에서 매 프레임 확인).</summary>
+        public static void AddPressEffect(VisualElement e)
+        {
+            e.AddToClassList(PressClass);
+            e.style.transitionProperty = new List<StylePropertyName> { new StylePropertyName("scale"), new StylePropertyName("background-color") };
+            e.style.transitionDuration = new List<TimeValue> { new TimeValue(0.12f, TimeUnit.Second), new TimeValue(0.12f, TimeUnit.Second) };
+            bool down = false;
+            StyleColor restore = default;
+            e.RegisterCallback<PointerDownEvent>(_ =>
+            {
+                if (!e.enabledInHierarchy || down) return;
+                down = true;
+                restore = e.style.backgroundColor; // 눌렀다 떼면 이 색으로 돌아간다
+                var c = e.resolvedStyle.backgroundColor;
+                e.style.backgroundColor = new Color(c.r * PressDarken, c.g * PressDarken, c.b * PressDarken, c.a);
+            }, TrickleDown.TrickleDown);
+            void Release()
+            {
+                if (!down) return;
+                down = false;
+                e.style.backgroundColor = restore;
+            }
+            e.RegisterCallback<PointerUpEvent>(_ => Release(), TrickleDown.TrickleDown);
+            e.RegisterCallback<PointerCancelEvent>(_ => Release(), TrickleDown.TrickleDown);
+            e.RegisterCallback<PointerCaptureOutEvent>(_ => Release());
+        }
+
+        /// <summary>이 이름표가 붙은 요소 위에서는 조준경 커서(고르기 화면의 사람, PeopleTagsView 가 붙였다 뗐다 함).</summary>
+        public const string AimClass = "aim";
+
+        /// <summary>마우스 아래 상황을 알려 준다(UiRoot.Tick 이 매 프레임 부름). press = 누를 수 있는 요소(없으면 null),
+        /// aim = 고르기 화면의 사람 위인지. 누를 수 있는 요소는 살짝 커지고, 커서는 사람 위면 조준경, 그 밖은 노란 화살표.</summary>
+        public static void SetPointer(VisualElement press, bool aim)
+        {
+            if (press != hovered)
+            {
+                if (hovered != null) SetScale(hovered, 1f);
+                hovered = press;
+                if (press != null) SetScale(press, HoverScale);
+            }
+            UseCursor(press == null && aim ? GameCursor.Aim : GameCursor.Arrow);
+        }
+
+        static void SetScale(VisualElement e, float s) => e.style.scale = new Scale(new Vector3(s, s, 1f));
+
+        /// <summary>게임 커서 2가지 (그림은 Resources/UI/, 48×48, Texture Type = Cursor) (12-02)</summary>
+        public enum GameCursor { Arrow, Aim }
+        // 0 기본(버튼 위 포함) = cursor_arrow(노란 광택 화살표), 1 고르기 화면 사람 위 = cursor_aim(노란 조준경)
+        static readonly Texture2D[] cursorTex = new Texture2D[2];
+        static readonly Vector2[] cursorHotspot = { new Vector2(4f, 5f), new Vector2(24f, 24f) }; // 화살표 끝, 조준경 가운데
+        static int cursorNow = -1; // -1 = 아직 안 정함
+
+        /// <summary>게임 커서 그림을 정하고 기본(노란 화살표)으로 시작한다. 그림이 없거나 설정이 안 맞으면 그 커서만 기본 커서로.</summary>
+        public static void SetCursors(Texture2D arrow, Texture2D aim)
+        {
+            cursorTex[0] = CheckCursor(arrow, "cursor_arrow");
+            cursorTex[1] = CheckCursor(aim, "cursor_aim");
+            cursorNow = -1;
+            UseCursor(GameCursor.Arrow);
+        }
+
+        // 그림의 Texture Type 이 Cursor 가 아니면 SetCursor 가 빨간 오류를 내므로 미리 걸러 낸다
+        static Texture2D CheckCursor(Texture2D t, string name)
+        {
+            if (t == null || t.isReadable) return t;
+            Debug.LogWarning($"[커서] {name} 그림의 Texture Type 을 Cursor 로 바꿔 주세요.");
+            return null;
+        }
+
+        /// <summary>커서 바꾸기. 바뀔 때만 실제로 바꾼다. 그 그림이 없으면 기본 화살표, 그것도 없으면 컴퓨터 기본 커서.</summary>
+        public static void UseCursor(GameCursor kind)
+        {
+            int want = (int)kind;
+            if (cursorTex[want] == null) want = 0;
+            if (want == cursorNow) return;
+            cursorNow = want;
+            if (cursorTex[want] == null) UnityEngine.Cursor.SetCursor(null, Vector2.zero, CursorMode.Auto);
+            else UnityEngine.Cursor.SetCursor(cursorTex[want], cursorHotspot[want], CursorMode.Auto);
+        }
+
+        // ───────── 화면 전환 (12-01) ─────────
+
+        public const float FadeSeconds = 0.3f;
+        const string HidingClass = "fading-out";
+
+        /// <summary>큰 화면 보이기/숨기기를 부드럽게: 보일 때는 흐릿→선명 + 아래에서 살짝 올라오고(rise px),
+        /// 숨길 때는 흐려진 뒤 사라진다. 이미 그 상태면 아무것도 하지 않는다.</summary>
+        public static void FadeShow(VisualElement e, bool on, float rise = 0f)
+        {
+            bool isOn = e.style.display.value != DisplayStyle.None && !e.ClassListContains(HidingClass);
+            if (on == isOn) return;
+            e.style.transitionProperty = new List<StylePropertyName> { new StylePropertyName("opacity"), new StylePropertyName("translate") };
+            e.style.transitionDuration = new List<TimeValue> { new TimeValue(FadeSeconds, TimeUnit.Second), new TimeValue(FadeSeconds, TimeUnit.Second) };
+            e.style.transitionTimingFunction = new List<EasingFunction> { new EasingFunction(EasingMode.EaseOut), new EasingFunction(EasingMode.EaseOut) };
+            if (on)
+            {
+                e.RemoveFromClassList(HidingClass);
+                e.SetEnabled(true);
+                e.style.opacity = 0f;
+                e.style.translate = new Translate(0, rise);
+                e.style.display = DisplayStyle.Flex;
+                // 한 프레임 뒤에 목표값을 주어야 전환(transition)이 움직인다
+                e.schedule.Execute(() =>
+                {
+                    if (e.ClassListContains(HidingClass)) return;
+                    e.style.opacity = 1f;
+                    e.style.translate = new Translate(0, 0);
+                }).StartingIn(16);
+            }
+            else
+            {
+                e.AddToClassList(HidingClass);
+                e.SetEnabled(false); // 사라지는 동안 버튼이 두 번 눌리지 않게
+                e.style.opacity = 0f;
+                e.schedule.Execute(() =>
+                {
+                    if (!e.ClassListContains(HidingClass)) return; // 그 사이 다시 보이게 됐으면 그대로
+                    e.RemoveFromClassList(HidingClass);
+                    e.style.display = DisplayStyle.None;
+                    e.SetEnabled(true);
+                }).StartingIn((long)(FadeSeconds * 1000f) + 20);
+            }
         }
 
         public static void Paint(Button b, Kind kind)
@@ -102,6 +237,7 @@ namespace Phishing.UI
         {
             e.SetEnabled(on);
             e.style.opacity = on ? 1f : 0.4f;
+            if (!on) SetScale(e, 1f); // 커진 채로 꺼지지 않게
         }
 
         public static void Show(VisualElement e, bool on) => e.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;

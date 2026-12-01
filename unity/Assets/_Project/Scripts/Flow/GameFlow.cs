@@ -488,7 +488,27 @@ namespace Phishing
             SessionRecord.Complete(theme.id, session.Score);
             Enter(GameState.ThemeResult);
             ui.ThemeResult.Show(theme, session.Results, session.Score);
+            yield return ThemeResultReveal(session.Results);
             routine = null;
+        }
+
+        // G-e 효과음 (Resources/Audio/sfx_{키}.mp3, 음성과 같은 AudioSource 로 재생. 파일이 없으면 소리 없이 넘어감) (12-01)
+        const string SfxRight = "sfx_right";   // 라운드 칸: 맞힘 「딩동」
+        const string SfxMissed = "sfx_missed"; // 라운드 칸: 틀림 「둥」(겁주지 않게 낮고 부드럽게)
+        const string SfxFinish = "sfx_finish"; // 마지막: 위험 구절·버튼이 나올 때 「짜잔」
+
+        /// <summary>G-e 차례로 보여 주기: 화면이 뜬 뒤 라운드 칸을 하나씩(효과음과 함께) → 위험 구절·버튼.</summary>
+        IEnumerator ThemeResultReveal(bool?[] results)
+        {
+            yield return Wait(Ui.FadeSeconds + 0.3f); // 화면이 다 나타난 뒤
+            for (int i = 0; i < results.Length; i++)
+            {
+                ui.ThemeResult.RevealRound(i);
+                voice.Play(results[i] == true ? SfxRight : SfxMissed, "", null);
+                yield return Wait(0.6f);
+            }
+            ui.ThemeResult.RevealRest();
+            voice.Play(SfxFinish, "", null);
         }
 
         // ═════════════ 재안내(20초 → 40초마다, 최대 3번) ═════════════
