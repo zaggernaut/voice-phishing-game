@@ -21,6 +21,7 @@ namespace Phishing
         public UiRoot Ui { get; private set; }
         public GameFlow Flow { get; private set; }
         Camera cam;
+        public CameraDirector Shots { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void AutoBoot()
@@ -37,6 +38,7 @@ namespace Phishing
             Application.targetFrameRate = 60;
 
             cam = SetupCamera();
+            Shots = new CameraDirector(cam);
             Content = ContentDB.LoadFromResources();
             if (Content != null)
             {
@@ -54,6 +56,7 @@ namespace Phishing
 
             Ui = new UiRoot(gameObject, Content);
             Flow = new GameFlow(this, Stage, Voice, Ui, Content);
+            Flow.Shots = Shots;
         }
 
         void Start() => Flow.GoLoading();
@@ -66,10 +69,11 @@ namespace Phishing
 
         void LateUpdate()
         {
+            Shots.Tick(Time.unscaledDeltaTime); // 카메라를 먼저 옮기고 이름표를 맞춘다
             Ui.Tags.UpdatePositions(cam, Stage.GetSlotAnchor);
         }
 
-        /// <summary>카메라: 다섯 명이 화면 가운데~위쪽에 서고, 발밑 아래로 이름표·자막 자리가 남게.</summary>
+        /// <summary>카메라 만들기. 어디를 볼지는 CameraDirector 가 정한다.</summary>
         Camera SetupCamera()
         {
             var c = Camera.main;
@@ -81,11 +85,7 @@ namespace Phishing
                 go.AddComponent<AudioListener>();
             }
             if (FindAnyObjectByType<AudioListener>() == null) c.gameObject.AddComponent<AudioListener>();
-            // 1920×1080 기준: 머리 ≈ 330px, 발 ≈ 630px, 한 사람 간격 ≈ 315px.
-            // 위 0~330 = 윗줄·고르기 안내, 발 아래 630~1080 = 이름표·자막. 캐릭터가 바뀌면 이 두 줄만 조정.
-            c.transform.position = new Vector3(0f, 1.6f, -10.4f);
-            c.transform.LookAt(new Vector3(0f, 0.63f, 0f));
-            c.fieldOfView = 40f;
+            // 위치·각도·화각은 CameraDirector 가 장면(Wide·Choose·Close·Focus)마다 정한다.
             c.clearFlags = CameraClearFlags.SolidColor;
             c.backgroundColor = new Color(0.12f, 0.14f, 0.18f);
             return c;

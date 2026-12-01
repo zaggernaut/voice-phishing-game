@@ -6,7 +6,9 @@ using UnityEngine.UIElements;
 
 namespace Phishing.UI
 {
-    /// <summary>D-1 ~ D-4 채점. 아래쪽 판: 결과(○/×) · 위험 신호였던 말 + 해설 + 고정 문구 · [다음 라운드]/[이미 속았다면?]</summary>
+    /// <summary>D-1 ~ D-4 채점. 아래쪽 판, 두 단계(11-30 결정):
+    /// 1단계 = 결과(○/×) · 위험 신호였던 말 + 해설 · [다음]
+    /// 2단계 = 고정 문구 「끊고, 확인하고, 알린다.」 크게 · [다음 라운드]/[이미 속았다면?]</summary>
     public class RoundResultView
     {
         public readonly VisualElement Root;
@@ -14,6 +16,12 @@ namespace Phishing.UI
 
         readonly Label mark, headline, scamWas, score, dangerTitle, danger, explanation, motto;
         readonly Button next;
+        readonly VisualElement left, mid, mottoBox;
+        readonly Label mottoBig;
+        bool lastRound;
+
+        /// <summary>1 = 결과·해설, 2 = 고정 문구</summary>
+        public int Step { get; private set; } = 1;
 
         public RoundResultView()
         {
@@ -24,7 +32,7 @@ namespace Phishing.UI
             Root.style.flexDirection = FlexDirection.Row;
             Root.style.alignItems = Align.Center;
 
-            var left = Ui.Box();
+            left = Ui.Box();
             left.style.width = 520; left.style.flexShrink = 0;
             left.style.alignItems = Align.Center;
             var head = Ui.Row();
@@ -41,7 +49,7 @@ namespace Phishing.UI
             left.Add(score);
             Root.Add(left);
 
-            var mid = Ui.Box();
+            mid = Ui.Box();
             mid.style.flexGrow = 1; mid.style.flexShrink = 1;
             mid.style.marginLeft = 30; mid.style.marginRight = 30;
             Ui.Border(mid, 0, Ui.Paper);
@@ -60,6 +68,17 @@ namespace Phishing.UI
             motto.style.marginTop = 18;
             mid.Add(dangerTitle); mid.Add(danger); mid.Add(explanation); mid.Add(motto);
             Root.Add(mid);
+            Ui.Show(motto, false); // 고정 문구는 2단계에서 따로 크게
+
+            // 2단계: 고정 문구만 크게
+            mottoBox = Ui.Box("D-Motto");
+            mottoBox.style.flexGrow = 1; mottoBox.style.flexShrink = 1;
+            mottoBox.style.alignItems = Align.Center;
+            mottoBox.style.justifyContent = Justify.Center;
+            mottoBox.style.minHeight = 200;
+            mottoBig = Ui.Text("", Ui.Title, Ui.Blue, true);
+            mottoBox.Add(mottoBig);
+            Root.Add(mottoBox);
 
             next = Ui.Btn(Txt.NextRound, () => NextPressed?.Invoke(), Ui.Kind.Primary, 54, 380, 160);
             next.style.flexShrink = 0;
@@ -79,7 +98,19 @@ namespace Phishing.UI
             danger.text = $"“{dangerText}”";
             explanation.text = explanationText;
             motto.text = mottoText;
-            next.text = lastRound ? Txt.IfFooled : Txt.NextRound;
+            mottoBig.text = mottoText;
+            this.lastRound = lastRound;
+            SetStep(1);
+        }
+
+        /// <summary>1단계(결과·해설, [다음]) ↔ 2단계(고정 문구, [다음 라운드]/[이미 속았다면?])</summary>
+        public void SetStep(int step)
+        {
+            Step = step;
+            Ui.Show(left, step == 1);
+            Ui.Show(mid, step == 1);
+            Ui.Show(mottoBox, step == 2);
+            next.text = step == 1 ? Txt.Next : (lastRound ? Txt.IfFooled : Txt.NextRound);
         }
 
         public void SetNextEnabled(bool on) => Ui.Enable(next, on);

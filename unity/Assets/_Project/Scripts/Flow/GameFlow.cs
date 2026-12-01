@@ -24,6 +24,10 @@ namespace Phishing
         public bool DemoMode { get; private set; }
         public PauseState Pause => pause;
 
+        /// <summary>카메라 장면(GameRoot 가 넣어 줌). 없으면(테스트 등) 카메라는 움직이지 않는다.</summary>
+        public CameraDirector Shots { get; set; }
+        void Shot(CameraDirector.Shot shot, int? slot = null, bool snap = false) => Shots?.Set(shot, slot, snap);
+
         Coroutine routine;
         readonly System.Random rng = new System.Random();
 
@@ -38,6 +42,7 @@ namespace Phishing
 
         // 입력 신호 (코루틴이 읽음)
         bool replayRequested, skipRequested, confirmRequested, nextRequested;
+        bool introTapped;
         int? chooseReplaySlot;
         bool choosingBusy;
         float idleTimer;
@@ -54,6 +59,7 @@ namespace Phishing
         void Wire()
         {
             ui.AnyPointerDown += () => idleTimer = 0f;
+            ui.Hud.IntroTapped += () => { if (State == GameState.Intro && !pause.IsPaused) introTapped = true; };
             ui.Loading.RetryPressed += () => GoLoading();
             ui.Start.StartPressed += () => GoThemeSelect();
             ui.ThemeSelect.BackPressed += () => GoStart();
@@ -164,6 +170,7 @@ namespace Phishing
             choosingBusy = false;
             pause.Remove(PauseState.Quit); pause.Remove(PauseState.User);
             Ui.Show(ui.Overlays.Quit, false); Ui.Show(ui.Overlays.Pause, false);
+            Shot(CameraDirector.Shot.Wide, null, true);
             Enter(GameState.Start);
         }
 
@@ -175,6 +182,7 @@ namespace Phishing
             session = null;
             selectedTheme = null;
             demoStartRound = 0;
+            Shot(CameraDirector.Shot.Wide, null, true);
             Enter(GameState.ThemeSelect); // T-1 (끝낸 테마가 있으면 T-3 표시)
             ui.ThemeSelect.Refresh(null, DemoMode);
         }
@@ -201,7 +209,9 @@ namespace Phishing
             replayRequested = skipRequested = confirmRequested = nextRequested = false;
             chooseReplaySlot = null;
 
-            stage.LoadTheme(theme.id);
+            // 목소리 성별에 맞는 캐릭터를 자리마다 세운다(Resources/Casting.json, 없으면 자리 n = 캐릭터 n)
+            stage.LoadTheme(theme.id, Casting.Assign(theme.id, round.index, order, DemoMode ? null : rng));
+            Shot(CameraDirector.Shot.Wide); // 입장은 문이 보이게 넓게
             ui.Tags.SetNames(theme.job);
             ui.Tags.SetPicked(null);
 
@@ -216,15 +226,13 @@ namespace Phishing
             // E-2 문 열림, E-3 입장
             ui.Hud.ShowBanner(null, null);
             yield return stage.PlayEntrance(Paused);
+            Shot(CameraDirector.Shot.Close); // 다 들어오면 가까이
 
-            // E-4 이름표 + 고정 안내 + 상황 안내
+            // E-4 이름표 + 고정 안내 + 상황 안내: 글자로 보여 주고 5,4,3,2,1 센 뒤 첫 발언. 화면을 누르면 바로 시작 (11-30 결정, 음성 없음)
             ui.Tags.SetMode(PeopleTagsView.Mode.Names);
             ui.Tags.SetSpeaker(null, null);
             ui.Hud.ShowBanner(null, Txt.GuideSubtitle);
-            ui.Hud.SetSubtitle(HudView.SubMode.Narration, null, round.situation);
-            yield return PlayAndWait(AudioIds.Sys(AudioIds.GuideE4), Txt.GuideVoice);
-            yield return PlayAndWait(AudioIds.Situation(theme.id, round.index), round.situation);
-            yield return Wait(Timing.AfterNarration);
+            yield return IntroCountdown(round.situation);
             ui.Hud.ShowBanner(null, null);
 
             // B-1-1 ~ B-1-5 한 사람씩
@@ -254,6 +262,7 @@ namespace Phishing
             int pick = picked ?? -1;
             bool ok = session.Judge(pick, scamSlot);
             stage.Reveal(scamSlot, pick);
+            Shot(CameraDirector.Shot.Wide); // 머리 위 판정 표시 + 아래 채점 판 자리
             ui.Tags.ShowVerdict(scamSlot, Job);
             ui.Tags.SetPicked(pick);
             ui.Hud.SetSubtitle(HudView.SubMode.Hidden, null, null);
@@ -270,6 +279,15 @@ namespace Phishing
             nextRequested = false;
             while (!nextRequested) yield return null;
 
+            // D 2단계: 「끊고, 확인하고, 알린다.」 (음성 파일이 있으면 다 들은 뒤 버튼을 켠다)
+            ui.RoundResult.SetStep(2);
+            ui.RoundResult.SetNextEnabled(false);
+            if (Resources.Load<AudioClip>("Audio/" + AudioIds.Sys(AudioIds.Motto)) != null)
+                yield return PlayAndWait(AudioIds.Sys(AudioIds.Motto), content.Data.motto);
+            ui.RoundResult.SetNextEnabled(true);
+            nextRequested = false;
+            while (!nextRequested) yield return null;
+
             if (session.IsLastRound)
             {
                 Run(AftercareRoutine());
@@ -277,6 +295,29 @@ namespace Phishing
             }
             session.NextRound();
             Run(RoundRoutine());
+        }
+
+        /// <summary>E-4 세기. 멈춘 동안은 흐르지 않고, 화면(버튼 밖)을 누르면 바로 끝난다.</summary>
+        IEnumerator IntroCountdown(string situation)
+        {
+            introTapped = false;
+            ui.Hud.SetIntroTapEnabled(true);
+            float t = 0f;
+            int shown = -1;
+            while (t < Timing.IntroCountdown && !skipRequested && !introTapped)
+            {
+                int left = Mathf.Max(1, Mathf.CeilToInt(Timing.IntroCountdown - t));
+                if (left != shown)
+                {
+                    shown = left;
+                    ui.Hud.SetSubtitle(HudView.SubMode.Narration, Txt.IntroCountdown(left), situation);
+                }
+                yield return null;
+                if (!pause.IsPaused) t += Time.unscaledDeltaTime;
+            }
+            ui.Hud.SetIntroTapEnabled(false);
+            skipRequested = false;
+            introTapped = false;
         }
 
         IEnumerator SpeakRoutine(int slot)
@@ -288,6 +329,7 @@ namespace Phishing
             {
                 replayRequested = false;
                 stage.SetSpeaker(slot);
+                Shot(CameraDirector.Shot.Focus, slot); // 말하는 사람 쪽으로 줌인 (발언 사이에도 그대로 두고 다음 사람으로 바로 옮김)
                 ui.Tags.SetSpeaker(slot, replaying ? Txt.Replaying : Txt.Speaking);
                 ui.Hud.SetDots(slot);
                 ui.Hud.SetSubtitle(HudView.SubMode.Speaking, $"☎ {Txt.Person(Job, slot)} · {(replaying ? Txt.Replaying : Txt.Speaking)}", line.text);
@@ -323,6 +365,7 @@ namespace Phishing
         {
             Enter(GameState.Choose);
             stage.SetSpeaker(null);
+            Shot(CameraDirector.Shot.Choose); // 발밑 대사 상자 자리가 남게 조금 뒤로
             stage.SetSelectable(true);
             stage.SetSelected(null);
             var texts = new string[5];

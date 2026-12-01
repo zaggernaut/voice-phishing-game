@@ -8,6 +8,8 @@ namespace Phishing.Core
     {
         /// <summary>그 테마의 캐릭터 5명을 문 앞(입장 전 위치)에 배치. 이전 테마의 캐릭터는 지운다.</summary>
         void LoadTheme(string themeId);
+        /// <summary>같은데, 자리마다 세울 캐릭터 번호(0~4 = Char_{테마}_1~5)를 정해 준다. charOfSlot[자리] = 캐릭터. (목소리 성별 맞추기, Core/Casting)</summary>
+        void LoadTheme(string themeId, int[] charOfSlot);
         /// <summary>E-2 문 열림(1초) + E-3 다섯 명이 자리로 걸어감(2.5초). 코루틴으로 기다린다.</summary>
         System.Collections.IEnumerator PlayEntrance(Func<bool> isPaused);
         /// <summary>그 자리(0~4)만 밝게 + 말하기 동작. null 이면 모두 대기 자세, 모두 보통 밝기.</summary>
