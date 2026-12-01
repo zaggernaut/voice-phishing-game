@@ -8,7 +8,8 @@ namespace Phishing.UI
 {
     /// <summary>D-1 ~ D-4 채점. 아래쪽 판, 두 단계(11-30 결정):
     /// 1단계 = 결과(○/×) · 위험 신호였던 말 + 해설 · [다음]
-    /// 2단계 = 고정 문구 「끊고, 확인하고, 알린다.」 크게 · [다음 라운드]/[이미 속았다면?]</summary>
+    /// 2단계 = 고정 문구 「끊고, 확인하고, 알린다.」 크게 · [다음 라운드]/[이미 속았다면?]
+    /// 머리 위 [보기]를 누르면 해설(또는 고정 문구) 자리에 그 사람 대사가 크게 나오고, [닫기]로 돌아온다(12-01)</summary>
     public class RoundResultView
     {
         public readonly VisualElement Root;
@@ -16,9 +17,10 @@ namespace Phishing.UI
 
         readonly Label mark, headline, scamWas, score, dangerTitle, danger, explanation, motto;
         readonly Button next;
-        readonly VisualElement left, mid, mottoBox;
-        readonly Label mottoBig;
+        readonly VisualElement left, mid, mottoBox, lineBox;
+        readonly Label mottoBig, lineTitle, lineQuote;
         bool lastRound;
+        bool lineOpen;
 
         /// <summary>1 = 결과·해설, 2 = 고정 문구</summary>
         public int Step { get; private set; } = 1;
@@ -70,6 +72,21 @@ namespace Phishing.UI
             Root.Add(mid);
             Ui.Show(motto, false); // 고정 문구는 2단계에서 따로 크게
 
+            // [보기]로 연 사람 대사: 해설 자리와 같은 모양으로 (12-01)
+            lineBox = Ui.Box("D-Line");
+            lineBox.style.flexGrow = 1; lineBox.style.flexShrink = 1;
+            lineBox.style.marginLeft = 30; lineBox.style.marginRight = 30;
+            lineBox.style.borderLeftWidth = 4; lineBox.style.borderLeftColor = new Color(0f, 0f, 0f, 0.12f);
+            lineBox.style.paddingLeft = 36;
+            lineTitle = Ui.Text("", Ui.Tiny + 4, Ui.Blue, true);
+            lineTitle.style.unityTextAlign = TextAnchor.MiddleLeft;
+            lineQuote = Ui.Text("", 44, Ui.Ink, true);
+            lineQuote.style.unityTextAlign = TextAnchor.MiddleLeft;
+            lineQuote.style.marginTop = 10;
+            lineBox.Add(lineTitle); lineBox.Add(lineQuote);
+            Root.Add(lineBox);
+            Ui.Show(lineBox, false);
+
             // 2단계: 고정 문구만 크게
             mottoBox = Ui.Box("D-Motto");
             mottoBox.style.flexGrow = 1; mottoBox.style.flexShrink = 1;
@@ -103,14 +120,38 @@ namespace Phishing.UI
             SetStep(1);
         }
 
-        /// <summary>1단계(결과·해설, [다음]) ↔ 2단계(고정 문구, [다음 라운드]/[이미 속았다면?])</summary>
+        /// <summary>1단계(결과·해설, [다음]) ↔ 2단계(고정 문구, [다음 라운드]/[이미 속았다면?]). 단계가 바뀌면 열어 본 대사는 닫는다.</summary>
         public void SetStep(int step)
         {
             Step = step;
-            Ui.Show(left, step == 1);
-            Ui.Show(mid, step == 1);
-            Ui.Show(mottoBox, step == 2);
+            lineOpen = false;
+            ApplyView();
             next.text = step == 1 ? Txt.Next : (lastRound ? Txt.IfFooled : Txt.NextRound);
+        }
+
+        /// <summary>머리 위 [보기]로 연 사람 대사를 해설(2단계면 고정 문구) 자리에 보여 준다. 사기꾼이면 제목이 빨강.</summary>
+        public void ShowLine(string title, string text, bool scam)
+        {
+            lineTitle.text = title;
+            lineTitle.style.color = scam ? Ui.Red : Ui.Blue;
+            lineQuote.text = $"“{text}”";
+            lineOpen = true;
+            ApplyView();
+        }
+
+        /// <summary>[닫기]: 해설(또는 고정 문구)로 돌아간다.</summary>
+        public void HideLine()
+        {
+            lineOpen = false;
+            ApplyView();
+        }
+
+        void ApplyView()
+        {
+            Ui.Show(left, Step == 1);
+            Ui.Show(mid, Step == 1 && !lineOpen);
+            Ui.Show(mottoBox, Step == 2 && !lineOpen);
+            Ui.Show(lineBox, lineOpen);
         }
 
         public void SetNextEnabled(bool on) => Ui.Enable(next, on);

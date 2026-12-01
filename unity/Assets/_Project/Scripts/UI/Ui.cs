@@ -194,7 +194,9 @@ namespace Phishing.UI
         public const string Judging = "정답을 확인하고 있어요…";
         public const string Correct = "정답이에요! +1점";
         public const string Wrong = "아쉬워요. +0점";
-        public const string MyPick = "내가 고름";
+        public const string PickCheck = "✓"; // 고른 사람 이름표 앞 표시 (12-01: 「내가 고름」 글자 대신)
+        public const string ViewLine = "보기";  // 채점 화면: 그 사람 대사 다시 보기 (12-01)
+        public const string CloseLine = "닫기";
         public const string Scammer = "사기꾼";
         public const string NextRound = "다음 라운드";
         public const string IfFooled = "이미 속았다면?";
@@ -229,6 +231,7 @@ namespace Phishing.UI
         public static string TalkOf(int n) => $"발언 {n} / 5";
         public static string Person(string job, int slot) => $"{job} {slot + 1}";
         public static string Real(string job) => $"진짜 {job}";
+        public static string SaidBy(string person) => $"{person}의 말"; // 채점 화면 [보기] 제목 (12-01)
         public static string ScamWas(string job, int slot) => $"사기꾼은 {job} {slot + 1}{(HasBatchim(slot + 1) ? "이었어요" : "였어요")}";
         public static string ThemeScore(int score) => $"이번 테마 점수 {score} / 3";
         public static string DoneBadge(int correct) => $"완료 {correct}/3";

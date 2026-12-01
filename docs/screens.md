@@ -28,7 +28,7 @@
 | C-4 | 고르기 전 [▶ 다시 듣기] | Choose | ChooseRoutine(chooseReplaySlot) | ✅ |
 | C-5 | 고른 뒤 [▶ 다시 듣기] (선택 유지) | Choose | 같음 | ✅ |
 | D-0 | 「정답을 확인하고 있어요…」 1.5초 | Judging | RoundRoutine | ✅ |
-| D-1 | 정답 (라운드 1·2) + 위험 구절 + 해설 → [다음] → 고정 문구 크게 (두 단계) | Result | `UI/ResultViews.cs` RoundResultView | ✅ |
+| D-1 | 정답 (라운드 1·2) + 위험 구절 + 해설 → [다음] → 고정 문구 크게 (두 단계). D-1~D-4 공통: 머리 위 사람마다 [보기] → 채점 판 해설 자리에 그 사람 대사, [닫기]로 돌아감 | Result | `UI/ResultViews.cs` RoundResultView | ✅ |
 | D-2 | 오답 (라운드 1·2) + 「사기꾼은 ○○ n이었어요」 | Result | 같음 | ✅ |
 | D-3 | 정답 (라운드 3) → [이미 속았다면?] | Result | 같음 | ✅ |
 | D-4 | 오답 (라운드 3) → [이미 속았다면?] | Result | 같음 | ✅ |

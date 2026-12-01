@@ -75,6 +75,7 @@ namespace Phishing
             ui.Overlays.QuitConfirmPressed += AbortTheme;
 
             ui.Tags.Picked += OnPick;
+            ui.Tags.LineToggled += OnLineToggled;
             ui.Tags.ReplayPressed += slot => { if (State == GameState.Choose && !choosingBusy && !pause.IsPaused) chooseReplaySlot = slot; };
             ui.RoundResult.NextPressed += () => nextRequested = true;
             ui.Aftercare.StartPressed += () => nextRequested = true;
@@ -281,6 +282,7 @@ namespace Phishing
 
             // D 2단계: 「끊고, 확인하고, 알린다.」 (음성 파일이 있으면 다 들은 뒤 버튼을 켠다)
             ui.RoundResult.SetStep(2);
+            ui.Tags.CloseLine(); // 열어 본 대사는 단계가 바뀌면 닫힌다 (12-01)
             ui.RoundResult.SetNextEnabled(false);
             if (Resources.Load<AudioClip>("Audio/" + AudioIds.Sys(AudioIds.Motto)) != null)
                 yield return PlayAndWait(AudioIds.Sys(AudioIds.Motto), content.Data.motto);
@@ -427,6 +429,17 @@ namespace Phishing
             ui.Tags.SetPicked(slot);
             ui.Hud.SetConfirmEnabled(true);
             idleTimer = 0f;
+        }
+
+        /// <summary>D 채점 화면: 머리 위 [보기]/[닫기]. 그 사람 대사를 채점 판에 보여 주거나 닫는다 (12-01)</summary>
+        void OnLineToggled(int? slot)
+        {
+            if (State != GameState.Result) return;
+            if (slot == null) { ui.RoundResult.HideLine(); return; }
+            int s = slot.Value;
+            bool scam = s == scamSlot;
+            string title = $"{Txt.SaidBy(Txt.Person(Job, s))} · {(scam ? Txt.Scammer : Txt.Real(Job))}";
+            ui.RoundResult.ShowLine(title, LineAt(s).text, scam);
         }
 
         // ═════════════ H · G ═════════════
