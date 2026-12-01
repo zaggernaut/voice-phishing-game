@@ -157,13 +157,15 @@ namespace Phishing.UI
         public void SetNextEnabled(bool on) => Ui.Enable(next, on);
     }
 
-    /// <summary>G-e 테마 결과</summary>
+    /// <summary>G-e 테마 결과. 12-01: 한꺼번에 뜨지 않고 차례로 나타난다 —
+    /// 테마 이름·점수 → (GameFlow 가 RevealRound 로) 라운드 칸 하나씩 톡 튀어나옴 → (RevealRest) 위험 구절·버튼</summary>
     public class ThemeResultView
     {
         public readonly VisualElement Root;
         public event Action HomePressed, OtherThemePressed;
         readonly Label themeName, total;
-        readonly VisualElement marks, phrases;
+        readonly VisualElement marks, phrases, buttons;
+        readonly List<VisualElement> boxes = new List<VisualElement>();
 
         public ThemeResultView()
         {
@@ -183,10 +185,21 @@ namespace Phishing.UI
             phrases.style.maxWidth = 1500;
             Root.Add(phrases);
             Root.Add(Ui.Gap(50));
-            var row = Ui.Row();
-            row.Add(Ui.Btn(Txt.Home, () => HomePressed?.Invoke(), Ui.Kind.Secondary, Ui.Body, 420));
-            row.Add(Ui.Btn(Txt.OtherTheme, () => OtherThemePressed?.Invoke(), Ui.Kind.Primary, Ui.Body, 420));
-            Root.Add(row);
+            buttons = Ui.Row();
+            buttons.Add(Ui.Btn(Txt.Home, () => HomePressed?.Invoke(), Ui.Kind.Secondary, Ui.Body, 420));
+            buttons.Add(Ui.Btn(Txt.OtherTheme, () => OtherThemePressed?.Invoke(), Ui.Kind.Primary, Ui.Body, 420));
+            Root.Add(buttons);
+            Motion(phrases, 0.4f, EasingMode.EaseOut);
+            Motion(buttons, 0.4f, EasingMode.EaseOut);
+        }
+
+        /// <summary>나타날 때 움직임: 흐릿함(opacity)·크기(scale)·위치(translate)가 seconds 동안 부드럽게 바뀐다.</summary>
+        static void Motion(VisualElement e, float seconds, EasingMode ease)
+        {
+            var t = new TimeValue(seconds, TimeUnit.Second);
+            e.style.transitionProperty = new List<StylePropertyName> { new StylePropertyName("opacity"), new StylePropertyName("scale"), new StylePropertyName("translate") };
+            e.style.transitionDuration = new List<TimeValue> { t, t, t };
+            e.style.transitionTimingFunction = new List<EasingFunction> { new EasingFunction(ease), new EasingFunction(ease), new EasingFunction(ease) };
         }
 
         public void Show(ThemeData theme, bool?[] results, int score)
@@ -194,6 +207,7 @@ namespace Phishing.UI
             themeName.text = theme.name;
             total.text = Txt.ThemeTotal(score);
             marks.Clear();
+            boxes.Clear();
             for (int i = 0; i < results.Length; i++)
             {
                 bool ok = results[i] == true;
@@ -202,8 +216,17 @@ namespace Phishing.UI
                 box.style.alignItems = Align.Center;
                 box.Add(Ui.Text($"라운드 {i + 1}", Ui.Small, Ui.Paper, true));
                 box.Add(Ui.Text(ok ? "○" : "×", 96, Ui.Paper, true));
+                // 처음엔 작고 안 보이게 → RevealRound 에서 톡 튀어나옴
+                Motion(box, 0.35f, EasingMode.EaseOutBack);
+                box.style.opacity = 0f;
+                box.style.scale = new Scale(new Vector3(0.6f, 0.6f, 1f));
                 marks.Add(box);
+                boxes.Add(box);
             }
+            // 위험 구절·버튼도 처음엔 숨겨 두고(버튼은 안 눌리게) RevealRest 에서 아래에서 올라오며 나타남
+            phrases.style.opacity = 0f; phrases.style.translate = new Translate(0, 30);
+            buttons.style.opacity = 0f; buttons.style.translate = new Translate(0, 30);
+            buttons.SetEnabled(false);
             phrases.Clear();
             phrases.Add(Ui.Text(Txt.DangerTitle, Ui.Tiny + 4, Ui.Red, true));
             foreach (var r in theme.rounds)
@@ -216,6 +239,23 @@ namespace Phishing.UI
                     phrases.Add(t);
                 }
             }
+        }
+
+        /// <summary>라운드 칸 하나를 톡 튀어나오게 한다(GameFlow 가 효과음과 함께 부름).</summary>
+        public void RevealRound(int i)
+        {
+            if (i < 0 || i >= boxes.Count) return;
+            boxes[i].style.opacity = 1f;
+            boxes[i].style.scale = new Scale(Vector3.one);
+        }
+
+        /// <summary>남은 것(위험 구절, 버튼)을 아래에서 올라오며 나타나게 하고 버튼을 켠다. 라운드 칸이 덜 나왔으면 마저 보인다.</summary>
+        public void RevealRest()
+        {
+            for (int i = 0; i < boxes.Count; i++) RevealRound(i);
+            phrases.style.opacity = 1f; phrases.style.translate = new Translate(0, 0);
+            buttons.style.opacity = 1f; buttons.style.translate = new Translate(0, 0);
+            buttons.SetEnabled(true);
         }
     }
 }

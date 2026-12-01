@@ -131,6 +131,7 @@ namespace Phishing.UI
                 Ui.Radius(badge, 14); Ui.Pad(badge, 10, 22);
                 card.Add(badge);
                 card.RegisterCallback<ClickEvent>(_ => ThemePicked?.Invoke(id));
+                Ui.AddPressEffect(card); // 테마 카드도 버튼처럼: 누르면 진해지고, 마우스를 올리면 살짝 커짐 (12-01)
                 row.Add(card);
                 cards[id] = card; badges[id] = badge; checks[id] = check;
             }
