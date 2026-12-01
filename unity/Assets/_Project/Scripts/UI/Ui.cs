@@ -6,7 +6,8 @@ using UnityEngine.UIElements;
 namespace Phishing.UI
 {
     /// <summary>색·글자 크기·버튼 모양을 한 곳에 모은 도우미. 화면 크기 기준 1920×1080.
-    /// 어르신 기준: 자막 72px, 본문 56px 이상, 버튼 높이 140px 이상, 정답·오답은 색 + ○·×.</summary>
+    /// 어르신 기준: 자막 72px, 본문 56px 이상, 버튼 높이 140px 이상, 정답·오답은 색 + ○·×.
+    /// 12-02 A안 수정본: 누를 수 있는 것(버튼·카드)만 입체(아래 두께), 나머지는 평평. 제목·버튼·이름표는 게임 글꼴(GameRound = 나눔스퀘어라운드 ExtraBold 를 줄인 판).</summary>
     public static class Ui
     {
         public const int Subtitle = 72;
@@ -19,7 +20,11 @@ namespace Phishing.UI
         public static readonly Color Ink = new Color32(0x1A, 0x1A, 0x1A, 0xFF);
         public static readonly Color Paper = new Color32(0xFF, 0xFF, 0xFF, 0xFF);
         public static readonly Color Cream = new Color32(0xF6, 0xF1, 0xE7, 0xFF);
-        public static readonly Color Blue = new Color32(0x1D, 0x4E, 0xD8, 0xFF);
+        public static readonly Color Blue = new Color32(0x25, 0x63, 0xEB, 0xFF);
+        public static readonly Color BlueDeep = new Color32(0x1E, 0x3A, 0x8A, 0xFF);   // 파란 버튼의 두께·테두리
+        public static readonly Color Navy = new Color32(0x1E, 0x29, 0x3B, 0xFF);       // 흰 버튼 테두리, 이름표 테두리, 윗줄
+        public static readonly Color Disabled = new Color32(0xE5, 0xE7, 0xEB, 0xFF);   // 꺼진 버튼 바탕
+        public static readonly Color DisabledText = new Color32(0x94, 0xA3, 0xB8, 0xFF);
         public static readonly Color BlueSoft = new Color32(0xDB, 0xE7, 0xFF, 0xFF);
         public static readonly Color Green = new Color32(0x15, 0x80, 0x3D, 0xFF);
         public static readonly Color Red = new Color32(0xB9, 0x1C, 0x1C, 0xFF);
@@ -27,23 +32,34 @@ namespace Phishing.UI
         public static readonly Color Yellow = new Color32(0xFA, 0xCC, 0x15, 0xFF);
         public static readonly Color Gray = new Color32(0x6B, 0x72, 0x80, 0xFF);
         public static readonly Color Dim = new Color(0f, 0f, 0f, 0.72f);
-        public static readonly Color SubtitleBg = new Color(0.05f, 0.07f, 0.12f, 0.86f);
+        public static readonly Color SubtitleBg = new Color(0.05f, 0.07f, 0.12f, 0.72f); // 12-02: 0.86 → 0.72 (덜 답답하게)
 
-        static FontDefinition regular, bold;
-        static bool hasFont;
+        static FontDefinition regular, bold, display;
+        static bool hasFont, hasDisplay;
 
-        public static void SetFonts(Font regularFont, Font boldFont)
+        /// <summary>본문 글꼴(보통·굵게)과 게임 글꼴(제목·버튼·이름표). 게임 글꼴이 없으면 굵은 본문 글꼴을 쓴다.</summary>
+        public static void SetFonts(Font regularFont, Font boldFont, Font displayFont = null)
         {
             if (regularFont == null) return;
             regular = FontDefinition.FromFont(regularFont);
             bold = FontDefinition.FromFont(boldFont != null ? boldFont : regularFont);
             hasFont = true;
+            hasDisplay = displayFont != null;
+            display = hasDisplay ? FontDefinition.FromFont(displayFont) : bold;
         }
 
         public static void ApplyFont(VisualElement e, bool isBold)
         {
             if (!hasFont) return;
             e.style.unityFontDefinition = new StyleFontDefinition(isBold ? bold : regular);
+        }
+
+        /// <summary>게임 글꼴(GameRound = 나눔스퀘어라운드 ExtraBold)로 바꾼다. 제목·버튼·이름표에 쓴다.</summary>
+        public static void ApplyDisplay(VisualElement e)
+        {
+            if (!hasFont) { e.style.unityFontStyleAndWeight = FontStyle.Bold; return; }
+            e.style.unityFontDefinition = new StyleFontDefinition(display);
+            e.style.unityFontStyleAndWeight = FontStyle.Normal;
         }
 
         // ───────── 만들기 ─────────
@@ -69,6 +85,33 @@ namespace Phishing.UI
             return l;
         }
 
+        /// <summary>게임 글꼴로 쓴 글자(제목·이름표·결과 문구).</summary>
+        public static Label Head(string text, int size, Color color)
+        {
+            var l = Text(text, size, color, true);
+            ApplyDisplay(l);
+            return l;
+        }
+
+        /// <summary>「누가 사기꾼일까?」 제목: 「사기꾼」만 파랑, 나머지는 검정(글자 색 태그 사용).</summary>
+        public static string TitleRich()
+        {
+            string blue = "#" + ColorUtility.ToHtmlStringRGB(Blue);
+            return Txt.GameTitle.Replace(Txt.Scammer, $"<color={blue}>{Txt.Scammer}</color>");
+        }
+
+        /// <summary>평평한 알약 모양 표시(누를 수 없는 것). 테두리 width 가 0 이면 테두리 없음.</summary>
+        public static Label Pill(string text, int size, Color fg, Color bg, float border, Color borderColor, bool head = true)
+        {
+            var l = head ? Head(text, size, fg) : Text(text, size, fg, true);
+            l.style.backgroundColor = bg;
+            Border(l, border, borderColor);
+            Radius(l, size);
+            Pad(l, size * 0.28f, size * 0.7f);
+            l.style.whiteSpace = WhiteSpace.NoWrap;
+            return l;
+        }
+
         public enum Kind { Primary, Secondary, Danger, Ghost }
 
         public static Button Btn(string text, Action onClick, Kind kind = Kind.Primary, int size = Body, float minWidth = 360f, float height = ButtonHeight)
@@ -77,13 +120,14 @@ namespace Phishing.UI
             b.style.fontSize = size;
             b.style.height = height;
             b.style.minWidth = minWidth;
-            b.style.paddingLeft = 48; b.style.paddingRight = 48;
+            b.style.paddingLeft = 40; b.style.paddingRight = 40; b.style.paddingTop = 0; b.style.paddingBottom = 0;
             b.style.marginLeft = 16; b.style.marginRight = 16; b.style.marginTop = 0; b.style.marginBottom = 0;
             b.style.unityTextAlign = TextAnchor.MiddleCenter;
             b.style.whiteSpace = WhiteSpace.NoWrap;
-            Radius(b, height * 0.22f);
-            ApplyFont(b, true);
-            Paint(b, kind);
+            Radius(b, Mathf.Min(42f, height * 0.28f));
+            ApplyDisplay(b);
+            // 입체 버튼: 테두리 + 아래 두께. 높이에 따라 두께를 정한다(12-02)
+            Raise(b, kind, height < 100f ? 4f : 6f, height < 100f ? 8f : (height < 135f ? 11f : 14f));
             AddPressEffect(b);
             return b;
         }
@@ -96,19 +140,77 @@ namespace Phishing.UI
         const float PressDarken = 0.78f;  // 눌렀을 때 바탕색 밝기(78%)
         static VisualElement hovered;
 
-        /// <summary>버튼 반응: 누르는 동안 바탕색이 진해졌다가 떼면 원래대로 밝아진다(0.12초 부드럽게).
-        /// 마우스를 올렸을 때 커지는 것은 SetPointer 가 맡는다(UiRoot.Tick 에서 매 프레임 확인).</summary>
+        // ───────── 입체 버튼 (12-02 A안 수정본) ─────────
+        // UI Toolkit 에는 그림자(box-shadow)가 없어서, 아래 테두리를 두껍게 칠해 「아래 두께」를 만든다.
+        // 누르면 두께만큼 내려가고(아래 테두리가 얇아짐), 꺼지면 평평한 회색이 된다.
+
+        class RaiseInfo
+        {
+            public Color face, edge, text;
+            public float border, depth;
+            public bool shadow;     // 흰 글자 아래 옅은 그림자(파란·빨간 버튼)
+            public bool on = true;
+            public bool down;
+        }
+        static readonly Dictionary<VisualElement, RaiseInfo> raised = new Dictionary<VisualElement, RaiseInfo>();
+
+        /// <summary>버튼 종류별 색으로 입체 모양을 입힌다. border = 테두리, depth = 아래 두께.</summary>
+        public static void Raise(VisualElement e, Kind kind, float border, float depth)
+        {
+            switch (kind)
+            {
+                case Kind.Primary: Raise(e, Blue, BlueDeep, Paper, border, depth, true); break;
+                case Kind.Danger: Raise(e, Red, new Color32(0x7F, 0x1D, 0x1D, 0xFF), Paper, border, depth, true); break;
+                default: Raise(e, Paper, Navy, Navy, border, depth, false); break; // Secondary·Ghost = 흰 입체 버튼
+            }
+        }
+
+        /// <summary>색을 직접 정하는 입체 모양(테마 카드·순서 카드 등).</summary>
+        public static void Raise(VisualElement e, Color face, Color edge, Color text, float border, float depth, bool textShadow = false)
+        {
+            if (!raised.TryGetValue(e, out var r)) { r = new RaiseInfo(); raised[e] = r; }
+            r.face = face; r.edge = edge; r.text = text; r.border = border; r.depth = depth; r.shadow = textShadow;
+            ApplyRaise(e, r);
+        }
+
+        static void ApplyRaise(VisualElement e, RaiseInfo r)
+        {
+            if (!r.on)
+            {
+                // 꺼짐: 평평한 회색(두께 없음) → 누를 수 없다는 것이 바로 보임
+                e.style.backgroundColor = Disabled;
+                Border(e, r.border, new Color32(0xCB, 0xD5, 0xE1, 0xFF));
+                e.style.color = DisabledText;
+                e.style.translate = new Translate(0, 0);
+                e.style.textShadow = new StyleTextShadow(StyleKeyword.Null);
+                return;
+            }
+            var face = r.down ? new Color(r.face.r * 0.88f, r.face.g * 0.88f, r.face.b * 0.88f, r.face.a) : r.face;
+            e.style.backgroundColor = face;
+            Border(e, r.border, r.edge);
+            float sink = r.down ? r.depth * 0.7f : 0f; // 누르면 아래로 내려가고 두께가 줄어든다
+            e.style.borderBottomWidth = r.border + r.depth - sink;
+            e.style.translate = new Translate(0, sink);
+            e.style.color = r.text;
+            if (r.shadow) e.style.textShadow = new TextShadow { offset = new Vector2(0f, 3f), blurRadius = 0f, color = new Color(0.06f, 0.09f, 0.16f, 0.35f) };
+            else e.style.textShadow = new StyleTextShadow(StyleKeyword.Null);
+        }
+
+        /// <summary>버튼 반응: 누르는 동안 진해지면서 아래로 쑥 들어갔다가, 떼면 원래대로 올라온다(0.1초).
+        /// 입체 모양이 아닌 요소는 바탕색만 진해진다. 마우스를 올렸을 때 커지는 것은 SetPointer 가 맡는다.</summary>
         public static void AddPressEffect(VisualElement e)
         {
             e.AddToClassList(PressClass);
-            e.style.transitionProperty = new List<StylePropertyName> { new StylePropertyName("scale"), new StylePropertyName("background-color") };
-            e.style.transitionDuration = new List<TimeValue> { new TimeValue(0.12f, TimeUnit.Second), new TimeValue(0.12f, TimeUnit.Second) };
+            var t = new TimeValue(0.1f, TimeUnit.Second);
+            e.style.transitionProperty = new List<StylePropertyName> { new StylePropertyName("scale"), new StylePropertyName("background-color"), new StylePropertyName("translate"), new StylePropertyName("border-bottom-width") };
+            e.style.transitionDuration = new List<TimeValue> { t, t, t, t };
             bool down = false;
             StyleColor restore = default;
             e.RegisterCallback<PointerDownEvent>(_ =>
             {
                 if (!e.enabledInHierarchy || down) return;
                 down = true;
+                if (raised.TryGetValue(e, out var r)) { r.down = true; ApplyRaise(e, r); return; }
                 restore = e.style.backgroundColor; // 눌렀다 떼면 이 색으로 돌아간다
                 var c = e.resolvedStyle.backgroundColor;
                 e.style.backgroundColor = new Color(c.r * PressDarken, c.g * PressDarken, c.b * PressDarken, c.a);
@@ -117,11 +219,13 @@ namespace Phishing.UI
             {
                 if (!down) return;
                 down = false;
+                if (raised.TryGetValue(e, out var r)) { r.down = false; ApplyRaise(e, r); return; }
                 e.style.backgroundColor = restore;
             }
             e.RegisterCallback<PointerUpEvent>(_ => Release(), TrickleDown.TrickleDown);
             e.RegisterCallback<PointerCancelEvent>(_ => Release(), TrickleDown.TrickleDown);
             e.RegisterCallback<PointerCaptureOutEvent>(_ => Release());
+            e.RegisterCallback<PointerLeaveEvent>(_ => Release());
         }
 
         /// <summary>이 이름표가 붙은 요소 위에서는 조준경 커서(고르기 화면의 사람, PeopleTagsView 가 붙였다 뗐다 함).</summary>
@@ -221,22 +325,24 @@ namespace Phishing.UI
             }
         }
 
+        /// <summary>버튼 종류(색)를 바꾼다. 두께·테두리 굵기와 켜짐/꺼짐은 그대로.</summary>
         public static void Paint(Button b, Kind kind)
         {
-            switch (kind)
-            {
-                case Kind.Primary: b.style.backgroundColor = Blue; b.style.color = Paper; Border(b, 0, Blue); break;
-                case Kind.Secondary: b.style.backgroundColor = Paper; b.style.color = Blue; Border(b, 5, Blue); break;
-                case Kind.Danger: b.style.backgroundColor = Red; b.style.color = Paper; Border(b, 0, Red); break;
-                case Kind.Ghost: b.style.backgroundColor = new Color(1f, 1f, 1f, 0.92f); b.style.color = Ink; Border(b, 3, Gray); break;
-            }
+            if (raised.TryGetValue(b, out var r)) Raise(b, kind, r.border, r.depth);
+            else Raise(b, kind, 6f, 11f);
         }
 
-        /// <summary>버튼 켜기/끄기. 꺼진 버튼은 흐리게(40%) 보이고 눌리지 않는다.</summary>
+        /// <summary>버튼 켜기/끄기. 입체 버튼은 꺼지면 평평한 회색, 그 밖의 요소는 흐리게(40%). 꺼진 것은 눌리지 않는다.</summary>
         public static void Enable(VisualElement e, bool on)
         {
             e.SetEnabled(on);
-            e.style.opacity = on ? 1f : 0.4f;
+            if (raised.TryGetValue(e, out var r))
+            {
+                r.on = on; r.down = false;
+                ApplyRaise(e, r);
+                e.style.opacity = 1f;
+            }
+            else e.style.opacity = on ? 1f : 0.4f;
             if (!on) SetScale(e, 1f); // 커진 채로 꺼지지 않게
         }
 

@@ -313,11 +313,13 @@ namespace Phishing
                 {
                     shown = left;
                     ui.Hud.SetSubtitle(HudView.SubMode.Narration, Txt.IntroCountdown(left), situation);
+                    ui.Hud.SetCountdown(left); // 오른쪽 큰 숫자 5,4,3,2,1 (12-02)
                 }
                 yield return null;
                 if (!pause.IsPaused) t += Time.unscaledDeltaTime;
             }
             ui.Hud.SetIntroTapEnabled(false);
+            ui.Hud.SetCountdown(0);
             skipRequested = false;
             introTapped = false;
         }
@@ -395,9 +397,8 @@ namespace Phishing
                     ui.Hud.SetConfirmEnabled(false);
                     ui.Tags.SetReplayEnabled(false);
                     stage.SetSpeaker(s);
+                    // 12-02: 아래 자막 상자를 띄우지 않고(발밑 대사 상자를 가림), 그 사람 대사 상자를 노랗게 + 「☎ 다시 듣는 중」
                     ui.Tags.SetSpeaker(s, Txt.Replaying);
-                    ui.Hud.SetSubtitle(HudView.SubMode.Speaking, $"{Txt.Person(Job, s)} · {Txt.Replaying}", LineAt(s).text);
-                    ui.Hud.SetSpeakControlsEnabled(false);
                     yield return PlayAndWait(AudioIds.Line(session.Theme.id, session.Round.index, LineAt(s).no), LineAt(s).text);
                     stage.SetSpeaker(null);
                     ui.Tags.SetSpeaker(null, null);

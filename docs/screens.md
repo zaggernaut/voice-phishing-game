@@ -10,14 +10,14 @@
 | R-0 | 처음부터 세로 화면 → 「휴대폰을 옆으로 눕혀 주세요」 | (덮개) | OverlayViews.Rotate | ✅ |
 | R-1 | 게임 중 세로로 돌림 → 멈춤 + 덮개 | (덮개) | OverlayViews.Rotate + PauseState.Rotate | ✅ |
 | S01 | 제목, 한 줄 목표, [시작] | Start | StartView | ✅ |
-| T-1 | 테마 카드 5장, [시작하기] 꺼짐 | ThemeSelect | ThemeSelectView.Refresh(null) | ✅ |
-| T-2 | 고른 카드 체크·굵은 테두리, [시작하기] 켜짐 | ThemeSelect | Refresh(선택) | ✅ |
+| T-1 | 테마 카드 5장(손에 든 카드처럼 부채꼴, 12-02), [시작하기] 꺼짐(평평한 회색) | ThemeSelect | ThemeSelectView.Refresh(null) | ✅ |
+| T-2 | 고른 카드가 위로 올라오고 노란 테두리 + ✓, [시작하기] 켜짐 | ThemeSelect | Refresh(선택) | ✅ |
 | T-3 | 끝낸 테마에 「완료 n/3」 | ThemeSelect | Refresh + SessionRecord | ✅ |
 | T-4 | 끝낸 테마를 고르면 「다시 도전」 | ThemeSelect | Refresh(끝낸 테마) | ✅ |
 | E-1 | 「라운드 n」 + 닫힌 문 (섞기는 여기서) | Intro | GameFlow.RoundRoutine, HudView.ShowBanner | ✅ |
 | E-2 | 문 열림 | Intro | IStage.PlayEntrance | ✅ (가짜 문) |
 | E-3 | 다섯 명이 걸어 들어옴 | Intro | IStage.PlayEntrance | ✅ (캡슐) |
-| E-4 | 이름표 + 고정 안내 + 상황 안내(글자) + 5초 세기, 화면을 누르면 바로 시작 | Intro | PeopleTagsView(Names) + Hud | ✅ |
+| E-4 | 이름표(머리 위) + 고정 안내 + 상황 안내(글자) + 5초 세기(오른쪽 큰 숫자, 12-02), 화면을 누르면 바로 시작 | Intro | PeopleTagsView(Names) + Hud | ✅ |
 | B-1-1~5 | n번 발언(자막, 진행 점, 전화 아이콘, [↺ 다시 듣기][Ⅱ 일시정지]) | Speaking | GameFlow.SpeakRoutine, HudView.SetSubtitle(Speaking) | ✅ |
 | B-2 | 다시 듣는 중 | Speaking | SpeakRoutine(replayRequested) | ✅ |
 | B-3 | 일시정지 덮개 [▶ 계속하기] | (덮개) | OverlayViews.Pause + PauseState.User | ✅ |
@@ -25,7 +25,7 @@
 | C-1 | 고르기: 다섯 명 + 각자 대사 계속 표시, [확인] 꺼짐 | Choose | ChooseRoutine, PeopleTagsView(Choose) | ✅ |
 | C-2 | 한 명 고름(체크), [확인] 켜짐 | Choose | GameFlow.OnPick | ✅ |
 | C-3 | 다른 사람으로 바꿈(같은 사람 다시 눌러도 해제 안 됨) | Choose | OnPick | ✅ |
-| C-4 | 고르기 전 [▶ 다시 듣기] | Choose | ChooseRoutine(chooseReplaySlot) | ✅ |
+| C-4 | 고르기 전 [▶ 다시 듣기] → 그 사람 대사 상자가 노랗게 + 「☎ 다시 듣는 중」(아래 자막 상자 없음, 12-02) | Choose | ChooseRoutine(chooseReplaySlot) | ✅ |
 | C-5 | 고른 뒤 [▶ 다시 듣기] (선택 유지) | Choose | 같음 | ✅ |
 | D-0 | 「정답을 확인하고 있어요…」 1.5초 | Judging | RoundRoutine | ✅ |
 | D-1 | 정답 (라운드 1·2) + 위험 구절 + 해설 → [다음] → 고정 문구 크게 (두 단계). D-1~D-4 공통: 머리 위 사람마다 [보기] → 채점 판 해설 자리에 그 사람 대사, [닫기]로 돌아감 | Result | `UI/ResultViews.cs` RoundResultView | ✅ |
