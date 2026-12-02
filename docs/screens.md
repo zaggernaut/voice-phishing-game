@@ -22,7 +22,7 @@
 | B-2 | 다시 듣는 중 | Speaking | SpeakRoutine(replayRequested) | ✅ |
 | B-3 | 일시정지 덮개 [▶ 계속하기] | (덮개) | OverlayViews.Pause + PauseState.User | ✅ |
 | B-4 | 소리 실패 → 주황 띠 + 큰 자막 + 글자 수×0.3초 | Speaking | SpeakRoutine(done == false) | ✅ (F2로 확인) |
-| C-1 | 고르기: 다섯 명 + 각자 대사 계속 표시, [확인] 꺼짐 | Choose | ChooseRoutine, PeopleTagsView(Choose) | ✅ |
+| C-1 | 고르기: 다섯 명 + 각자 대사 계속 표시, [확인](총 모양, 12-02) 꺼짐 = 회색 총 | Choose | ChooseRoutine, PeopleTagsView(Choose) | ✅ |
 | C-2 | 한 명 고름(체크), [확인] 켜짐 | Choose | GameFlow.OnPick | ✅ |
 | C-3 | 다른 사람으로 바꿈(같은 사람 다시 눌러도 해제 안 됨) | Choose | OnPick | ✅ |
 | C-4 | 고르기 전 [▶ 다시 듣기] → 그 사람 대사 상자가 노랗게 + 「☎ 다시 듣는 중」(아래 자막 상자 없음, 12-02) | Choose | ChooseRoutine(chooseReplaySlot) | ✅ |
@@ -45,6 +45,21 @@
 | H-9 | 「순서가 조금 달라요.」 내 순서 / 올바른 순서 비교 | AftercareResult | ShowResult(false) | ✅ |
 | G-e | 테마 결과(○/×, 위험 구절 3개 다시 보기) [처음으로][다른 테마]. 라운드 칸이 효과음과 함께 하나씩 나오고, 위험 구절·버튼이 마지막에 올라옴 | ThemeResult | ThemeResultView | ✅ |
 | Q-1 | 「연습을 그만둘까요?」 [계속하기][그만두기] | (덮개) | OverlayViews.Quit + PauseState.Quit | ✅ |
+
+## 소리 (`Scripts/Content/GameSound.cs`, 12-02)
+
+| 언제 | 소리 | 파일 (`Resources/Audio/`) |
+| --- | --- | --- |
+| T-1부터 모든 화면(대사를 듣는 B, E-4 세기, 음성이 나오는 동안은 꺼짐) | 배경음악, 작게(0.35) | `bgm_main` |
+| E-4 5초 세는 동안(끝나거나 화면을 누르면 멈춤) | 전화벨 | `sfx_ring` |
+| 버튼·테마 카드를 누르는 순간 | 클릭 | `sfx_click` |
+| C-2·C-3 조준경으로 사람을 누름 | 장전 「철컥」 | `sfx_reload` |
+| C 의 [확인] = 총 모양 버튼(`UI/GunButton.cs`), 클릭 소리 대신 | 총소리 | `sfx_shot` |
+| D-1·D-3 정답, G-e 맞힌 라운드 칸 | 정답 | `sfx_correct` |
+| D-2·D-4 오답, G-e 틀린 라운드 칸 | 오답 | `sfx_wrong` |
+
+- L·S01 에서는 소리가 없다(첫 소리는 [시작]을 누른 뒤). 배경음악은 음성이 끝나고 0.8초 뒤 1.5초에 걸쳐 다시 커진다.
+- 일시정지·그만두기·세로 돌림 동안은 배경음악도 멈춘다. 크기는 `GameSound.cs` 맨 위 숫자만 고친다.
 
 ## 시간 규칙 (`Scripts/Core/Timing.cs`)
 

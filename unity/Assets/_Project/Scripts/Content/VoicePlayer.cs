@@ -9,6 +9,7 @@ namespace Phishing.Content
     /// 진짜 음성 재생(이지원 담당). Resources/Audio/{audioId}.mp3 를 AudioSource 하나로 재생한다.
     /// - 파일이 아직 없으면: 가짜 음성처럼 자막 길이만큼 기다린 뒤 Ended (개발 중에도 게임이 끝까지 돌게).
     /// - 파일은 있는데 3초 안에 소리가 시작되지 않으면: Failed → 흐름이 B-4(자막만) 로 간다.
+    /// - 소리 파일로 말하는 동안은 배경음악을 끄고(GameSound.Voice), 멈춘 동안은 배경음악도 멈춘다(GameSound.Paused) (12-02).
     /// </summary>
     public class VoicePlayer : MockVoice
     {
@@ -41,6 +42,7 @@ namespace Phishing.Content
             clip = c;
             pendingAudio = onEnd;
             phase = Phase.Loading;
+            GameSound.Voice(true); // 대사가 나오는 동안 배경음악 끄기
             waited = 0f;
             sawPlaying = false;
             if (clip.loadState == AudioDataLoadState.Unloaded) clip.LoadAudioData();
@@ -50,12 +52,14 @@ namespace Phishing.Content
         {
             base.Pause();
             if (source != null && phase == Phase.Playing) source.Pause();
+            GameSound.Paused(true);
         }
 
         public override void Resume()
         {
             base.Resume();
             if (source != null && phase == Phase.Playing) source.UnPause();
+            GameSound.Paused(false);
         }
 
         public override void Stop()
@@ -64,6 +68,7 @@ namespace Phishing.Content
             pendingAudio = null;
             phase = Phase.None;
             if (source != null) source.Stop();
+            GameSound.Voice(false);
         }
 
         protected override void Update()
@@ -114,6 +119,7 @@ namespace Phishing.Content
             pendingAudio = null;
             phase = Phase.None;
             source.Stop();
+            GameSound.Voice(false);
             cb?.Invoke(ok);
         }
     }

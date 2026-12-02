@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using Phishing.Content;
 using Phishing.Core;
 using Phishing.Core.Mocks;
 using Phishing.UI;
@@ -93,6 +94,10 @@ namespace Phishing
             State = s;
             ui.ShowState(s);
             ui.Hud.SetDemo(DemoMode);
+            // 배경음악: 시작 화면까지는 없음(첫 소리 규칙), 대사를 듣는 동안(B)은 끔, 나머지 화면은 작게.
+            // 그 밖에도 음성이 나오는 동안은 GameSound 가 저절로 끈다 (12-02)
+            GameSound.Music(s != GameState.Loading && s != GameState.Start && s != GameState.Speaking);
+            if (s != GameState.Intro) GameSound.Ring(false); // 세는 도중 그만두기 등으로 화면이 바뀌어도 벨은 멈춤
         }
 
         void Run(IEnumerator r)
@@ -263,6 +268,7 @@ namespace Phishing
             int pick = picked ?? -1;
             bool ok = session.Judge(pick, scamSlot);
             stage.Reveal(scamSlot, pick);
+            GameSound.Play(ok ? Sfx.Correct : Sfx.Wrong); // 정답·오답 효과음 (12-02)
             Shot(CameraDirector.Shot.Wide); // 머리 위 판정 표시 + 아래 채점 판 자리
             ui.Tags.ShowVerdict(scamSlot, Job);
             ui.Tags.SetPicked(pick);
@@ -304,6 +310,7 @@ namespace Phishing
         {
             introTapped = false;
             ui.Hud.SetIntroTapEnabled(true);
+            GameSound.Ring(true); // 세는 동안 배경음악 대신 전화벨 (12-02)
             float t = 0f;
             int shown = -1;
             while (t < Timing.IntroCountdown && !skipRequested && !introTapped)
@@ -320,6 +327,7 @@ namespace Phishing
             }
             ui.Hud.SetIntroTapEnabled(false);
             ui.Hud.SetCountdown(0);
+            GameSound.Ring(false);
             skipRequested = false;
             introTapped = false;
         }
@@ -419,6 +427,7 @@ namespace Phishing
             }
             ui.Hud.Flash(0f);
             voice.Stop();
+            GameSound.Play(Sfx.Shot); // [확인] = 쏘기 (버튼 클릭 소리 대신, 12-02)
             confirmRequested = false;
         }
 
@@ -426,6 +435,7 @@ namespace Phishing
         {
             if (State != GameState.Choose || choosingBusy || pause.IsPaused) return;
             picked = slot; // 같은 사람을 다시 눌러도 해제되지 않음 (C-3)
+            GameSound.Play(Sfx.Reload); // 조준경으로 사람을 누르면 장전 「철컥」 (12-02)
             stage.SetSelected(slot);
             ui.Tags.SetPicked(slot);
             ui.Hud.SetConfirmEnabled(true);
@@ -493,23 +503,18 @@ namespace Phishing
             routine = null;
         }
 
-        // G-e 효과음 (Resources/Audio/sfx_{키}.mp3, 음성과 같은 AudioSource 로 재생. 파일이 없으면 소리 없이 넘어감) (12-01)
-        const string SfxRight = "sfx_right";   // 라운드 칸: 맞힘 「딩동」
-        const string SfxMissed = "sfx_missed"; // 라운드 칸: 틀림 「둥」(겁주지 않게 낮고 부드럽게)
-        const string SfxFinish = "sfx_finish"; // 마지막: 위험 구절·버튼이 나올 때 「짜잔」
-
-        /// <summary>G-e 차례로 보여 주기: 화면이 뜬 뒤 라운드 칸을 하나씩(효과음과 함께) → 위험 구절·버튼.</summary>
+        /// <summary>G-e 차례로 보여 주기: 화면이 뜬 뒤 라운드 칸을 하나씩(맞힘·틀림 효과음과 함께) → 위험 구절·버튼.
+        /// 효과음은 채점(D)과 같은 정답·오답 소리 (12-02, 예전 합성 소리 「딩동」「둥」「짜잔」은 뺌)</summary>
         IEnumerator ThemeResultReveal(bool?[] results)
         {
             yield return Wait(Ui.FadeSeconds + 0.3f); // 화면이 다 나타난 뒤
             for (int i = 0; i < results.Length; i++)
             {
                 ui.ThemeResult.RevealRound(i);
-                voice.Play(results[i] == true ? SfxRight : SfxMissed, "", null);
+                GameSound.Play(results[i] == true ? Sfx.Correct : Sfx.Wrong);
                 yield return Wait(0.6f);
             }
             ui.ThemeResult.RevealRest();
-            voice.Play(SfxFinish, "", null);
         }
 
         // ═════════════ 재안내(20초 → 40초마다, 최대 3번) ═════════════

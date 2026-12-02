@@ -27,7 +27,8 @@ namespace Phishing.UI
         readonly VisualElement subtitleBox;
         readonly Label speakerLabel, subtitleLabel, countdown;
         readonly VisualElement speakControls;
-        readonly Button replayButton, pauseButton, confirmButton;
+        readonly Button replayButton, pauseButton;
+        readonly GunButton confirmButton; // 고르기(C) [확인] = 총 모양 (12-02)
         readonly Label failBand;
         readonly Label demoBadge;
         readonly VisualElement introTap;
@@ -174,9 +175,9 @@ namespace Phishing.UI
             countdown.pickingMode = PickingMode.Ignore;
             subtitleBox.Add(countdown);
 
-            confirmButton = Ui.Btn(Txt.Confirm, () => ConfirmPressed?.Invoke(), Ui.Kind.Primary, 63, 360, 144);
-            confirmButton.style.flexShrink = 0;
-            confirmButton.style.marginRight = 0;
+            // [확인] = 총 모양(총구는 사람들 쪽). 누르면 클릭 소리 대신 총소리(GameFlow) (12-02)
+            confirmButton = new GunButton(Txt.Confirm, () => ConfirmPressed?.Invoke());
+            confirmButton.style.marginLeft = 16;
             subtitleBox.Add(confirmButton);
             Root.Add(subtitleBox);
 
@@ -246,8 +247,9 @@ namespace Phishing.UI
             subtitleBox.style.top = atTop ? new StyleLength(144f) : new StyleLength(StyleKeyword.Auto);
             subtitleBox.style.bottom = atTop ? new StyleLength(StyleKeyword.Auto) : new StyleLength(33f);
             subtitleBox.style.minHeight = atTop ? 0f : 240f;
-            subtitleBox.style.paddingTop = atTop ? 21f : (hasTab ? 51f : 39f);
-            subtitleBox.style.paddingBottom = atTop ? 21f : 39f;
+            // 고르기(C): 총 버튼(169px)이 상자 안에 들어가게 위아래 여백만 줄임 → 상자는 전보다 약 7px 커짐, 사람 머리는 가리지 않음 (12-02)
+            subtitleBox.style.paddingTop = atTop ? 12f : (hasTab ? 51f : 39f);
+            subtitleBox.style.paddingBottom = atTop ? 12f : 39f;
             subtitleBox.style.justifyContent = mode == SubMode.Message ? Justify.Center : Justify.FlexStart;
             speakerLabel.text = speaker ?? "";
             Ui.Show(speakerLabel, hasTab);
@@ -269,7 +271,7 @@ namespace Phishing.UI
         public void SetIntroTapEnabled(bool on) => Ui.Show(introTap, on);
 
         public void SetSoundFail(bool on) => Ui.Show(failBand, on);
-        public void SetConfirmEnabled(bool on) => Ui.Enable(confirmButton, on);
+        public void SetConfirmEnabled(bool on) => confirmButton.SetOn(on);
         public void SetSpeakControlsEnabled(bool on) { Ui.Enable(replayButton, on); Ui.Enable(pauseButton, on); }
 
         /// <summary>20초 재안내 때 안내 문구를 잠깐 노랗게 강조.</summary>

@@ -67,7 +67,7 @@ namespace Phishing.UI
                 var hit = Ui.Box($"Hit{i + 1}");
                 hit.style.position = Position.Absolute;
                 hit.style.width = 240;
-                hit.RegisterCallback<ClickEvent>(_ => { if (mode == Mode.Choose) Picked?.Invoke(slot); });
+                hit.RegisterCallback<ClickEvent>(e => PickFrom(e, slot));
                 hits[i] = hit;
                 Root.Add(hit);
 
@@ -76,7 +76,7 @@ namespace Phishing.UI
                 col.style.width = ColumnWidth;
                 col.style.alignItems = Align.Center;
                 col.pickingMode = PickingMode.Ignore;
-                col.RegisterCallback<ClickEvent>(_ => { if (mode == Mode.Choose) Picked?.Invoke(slot); });
+                col.RegisterCallback<ClickEvent>(e => PickFrom(e, slot));
 
                 var nameRow = Ui.Row();
                 phones[i] = Ui.Text("☎", 44, Ui.Yellow, true);
@@ -144,6 +144,16 @@ namespace Phishing.UI
                 Root.Add(col);
             }
             SetMode(Mode.Hidden);
+        }
+
+        /// <summary>고르기 화면에서 사람(몸·이름표·대사 상자)을 누르면 고른다. 그 안의 [다시 듣기] 버튼을 누른 것은
+        /// 고르기로 치지 않는다(C-4 「선택은 그대로」, 장전 소리가 같이 나지 않게) (12-02)</summary>
+        void PickFrom(ClickEvent e, int slot)
+        {
+            if (mode != Mode.Choose) return;
+            for (var v = e.target as VisualElement; v != null && v != Root; v = v.parent)
+                if (v is Button) return;
+            Picked?.Invoke(slot);
         }
 
         static Label Chip(Color bg, Color fg)

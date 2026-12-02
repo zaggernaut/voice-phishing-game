@@ -53,6 +53,7 @@ namespace Phishing
             var voiceGo = new GameObject("Voice");
             voiceGo.transform.SetParent(transform, false);
             Voice = voiceGo.AddComponent<VoicePlayer>();
+            voiceGo.AddComponent<GameSound>(); // 배경음악·효과음 (12-02)
 
             Ui = new UiRoot(gameObject, Content);
             Flow = new GameFlow(this, Stage, Voice, Ui, Content);
