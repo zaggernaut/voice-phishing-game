@@ -25,6 +25,7 @@ namespace Phishing.Stage
             }
             if (prefab == null) return base.CreateCharacter(id, slot);
             var go = Instantiate(prefab);
+            if (go.GetComponent<MouthFlap>() == null) go.AddComponent<MouthFlap>();
             if (go.GetComponentInChildren<Animator>() == null)
                 Debug.LogWarning($"[StageView] {name} 프리팹에 Animator 가 없어요. 움직임 없이 진행합니다.");
             return go;
@@ -48,7 +49,11 @@ namespace Phishing.Stage
         }
 
         protected override void OnWalk(int slot, bool walking) => SetBool(slot, "Walk", walking);
-        protected override void OnTalk(int slot, bool talking) => SetBool(slot, "Talk", talking);
+        protected override void OnTalk(int slot, bool talking)
+        {
+            SetBool(slot, "Talk", talking);
+            if (chars[slot] != null && chars[slot].TryGetComponent<MouthFlap>(out var mouth)) mouth.SetTalking(talking);
+        }
         protected override void OnNod(int slot) => SetTrigger(slot, "Nod");
         protected override void OnReveal(int slot) => SetTrigger(slot, "Reveal");
 
