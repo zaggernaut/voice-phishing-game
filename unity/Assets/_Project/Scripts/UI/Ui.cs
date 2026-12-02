@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Phishing.Content;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -136,6 +137,8 @@ namespace Phishing.UI
 
         /// <summary>이 이름표가 붙은 요소가 「누를 수 있는 것」: 누르면 진해지고, 마우스를 올리면 살짝 커진다.</summary>
         public const string PressClass = "press";
+        /// <summary>이 이름표가 붙은 버튼은 누를 때 클릭 소리를 내지 않는다(따로 소리가 있는 고르기 화면 [확인] = 총소리).</summary>
+        public const string QuietClass = "quiet";
         const float HoverScale = 1.05f;   // 마우스를 올렸을 때
         const float PressDarken = 0.78f;  // 눌렀을 때 바탕색 밝기(78%)
         static VisualElement hovered;
@@ -210,6 +213,7 @@ namespace Phishing.UI
             {
                 if (!e.enabledInHierarchy || down) return;
                 down = true;
+                if (!e.ClassListContains(QuietClass)) GameSound.Play(Sfx.Click); // 누르는 순간 클릭 소리 (12-02)
                 if (raised.TryGetValue(e, out var r)) { r.down = true; ApplyRaise(e, r); return; }
                 restore = e.style.backgroundColor; // 눌렀다 떼면 이 색으로 돌아간다
                 var c = e.resolvedStyle.backgroundColor;
