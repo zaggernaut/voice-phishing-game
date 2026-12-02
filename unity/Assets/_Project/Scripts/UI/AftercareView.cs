@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Phishing.Content;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -10,6 +11,8 @@ namespace Phishing.UI
     /// 카드는 끌어서 놓거나(H-2·H-3·H-4·H-10), 눌러서 놓는다(남은 카드 → 첫 빈 칸, 놓인 카드 → 제자리).
     /// 판 크기는 1680×620 고정(패널이 화면 크기에 맞춰 늘어남).
     /// 12-02 A안 수정본: 카드는 끌 수 있으므로 입체(아래 두께), 빈 칸·제자리는 평평한 흐린 테두리, 버튼은 입체.
+    /// 12-02 카드 소리: 끌기 = 끌기 시작 「스르륵」 → 칸에 놓을 때 「톡」. 누르기 = 칸에 들어가는 카드는 손을 떼자마자 「톡」만.
+    /// 제자리로 돌아갈 때(칸 밖에 놓음 / 칸에 있는 카드를 누름)는 가벼운 「슥」. 누르는 순간(손을 떼기 전)에는 소리 없음.
     /// </summary>
     public class AftercareView
     {
@@ -260,6 +263,7 @@ namespace Phishing.UI
             if (!dragging && (p - dragStart).magnitude > DragThreshold)
             {
                 dragging = true; // H-2
+                GameSound.Play(Sfx.CardPick); // 끌기 시작 「스르륵」
                 cards[card].BringToFront();
                 cards[card].style.scale = new StyleScale(new Scale(new Vector3(1.06f, 1.06f, 1f)));
                 cards[card].style.rotate = new StyleRotate(new Rotate(new Angle(-3f, AngleUnit.Degree))); // 손에 든 것처럼 살짝 기울임
@@ -279,17 +283,18 @@ namespace Phishing.UI
             int pointer = ev.pointerId;
             if (dragging)
             {
-                if (hoverSlot >= 0) PlaceInto(card, hoverSlot);   // H-3 / H-10
-                else SnapTo(card, Rest(card), false);              // H-4 제자리로
+                if (hoverSlot >= 0) { PlaceInto(card, hoverSlot); GameSound.Play(Sfx.CardDrop); }    // H-3 / H-10 「톡」(바꾸기도 한 번만)
+                else { SnapTo(card, Rest(card), false); GameSound.Play(Sfx.CardReturn); }               // H-4 제자리로 「슥」
             }
             else
             {
                 // 누르기: 남은 카드 → 첫 빈 칸 / 놓인 카드 → 제자리(한 장만 빼기)
-                if (cardSlot[card] >= 0) Unplace(card);
+                if (cardSlot[card] >= 0) { Unplace(card); GameSound.Play(Sfx.CardReturn); } // 칸에서 빼기 「슥」
                 else
                 {
                     int empty = Array.IndexOf(slotCard, -1);
-                    if (empty >= 0) PlaceInto(card, empty);
+                    if (empty >= 0) { PlaceInto(card, empty); GameSound.Play(Sfx.CardDrop); } // 누르기는 「스르륵」 없이 손을 떼자마자 「톡」
+                    // 빈 칸이 없으면 아무 일도 없으므로 소리도 없음
                 }
             }
             EndDrag(); // dragCard = -1 이 된 뒤에 놓아야 PointerCaptureOut 이 다시 처리하지 않는다
@@ -299,7 +304,7 @@ namespace Phishing.UI
         void OnCaptureLost(int card)
         {
             if (card != dragCard) return;
-            if (dragging) SnapTo(card, Rest(card), false);
+            if (dragging) { SnapTo(card, Rest(card), false); GameSound.Play(Sfx.CardReturn); }
             EndDrag();
         }
 

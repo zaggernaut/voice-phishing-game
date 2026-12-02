@@ -10,6 +10,9 @@ namespace Phishing.Content
         Shot,    // 고르기 화면(C)에서 [확인]을 누를 때 총소리
         Correct, // 채점(D)·테마 결과(G-e) 맞힘
         Wrong,   // 채점(D)·테마 결과(G-e) 틀림
+        CardPick,   // 순서 맞추기(H): 끌기 시작 「스르륵」
+        CardDrop,   // 순서 맞추기(H): 카드가 칸에 들어감(끌어서 놓음 / 눌러서 넣음) 「톡」
+        CardReturn, // 순서 맞추기(H): 카드가 제자리로 돌아감(칸 밖에 놓음 / 칸에 있는 카드를 누름) 가벼운 「슥」
     }
 
     /// <summary>
@@ -37,6 +40,9 @@ namespace Phishing.Content
             1f, // Shot
             1f, // Correct
             1f, // Wrong
+            1f, // CardPick
+            1f, // CardDrop
+            1f, // CardReturn
         };
 
         // ───── 배경음악 켜고 끄는 빠르기(초) ─────
@@ -48,7 +54,7 @@ namespace Phishing.Content
         // ───── 파일 이름 (Resources/Audio/, 확장자 빼고) ─────
         public const string BgmFile = "bgm_main";
         public const string RingFile = "sfx_ring";
-        static readonly string[] Files = { "sfx_click", "sfx_reload", "sfx_shot", "sfx_correct", "sfx_wrong" };
+        static readonly string[] Files = { "sfx_click", "sfx_reload", "sfx_shot", "sfx_correct", "sfx_wrong", "sfx_card_pick", "sfx_card_drop", "sfx_card_return" };
         public static string FileOf(Sfx s) => Files[(int)s];
 
         static GameSound inst;
