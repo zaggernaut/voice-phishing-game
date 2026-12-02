@@ -1,4 +1,14 @@
 {
   "_설명": "목소리 성별에 맞는 캐릭터 세우기(Core/Casting.cs). chars = 캐릭터 Char_{테마}_1~5 의 성별, rounds = 라운드 1~3 의 대사 s1~s5 목소리 성별. F = 여자, M = 남자. 테마가 빠져 있으면 예전처럼 자리 n = 캐릭터 n.",
-  "themes": []
+  "themes": [
+    {
+      "id": "pros",
+      "chars": "FMMFM",
+      "rounds": [
+        "FMMFM",
+        "FMMFM",
+        "FMMFM"
+      ]
+    }
+  ]
 }

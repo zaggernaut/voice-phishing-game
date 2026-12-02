@@ -150,6 +150,24 @@ namespace Phishing.Tests
         }
 
         [Test]
+        public void CastingJson_EachRoundHasSameGenderCountAsCharacters()
+        {
+            var data = Casting.Load();
+            Assert.IsNotNull(data, "Resources/Casting.json 을 읽을 수 있어야 함");
+            foreach (var t in data.themes)
+            {
+                Assert.AreEqual(5, t.chars.Length, t.id + " chars 는 5글자");
+                Assert.AreEqual(3, t.rounds.Count, t.id + " 라운드 3개");
+                int charF = t.chars.ToUpperInvariant().Split('F').Length - 1;
+                foreach (var r in t.rounds)
+                {
+                    Assert.AreEqual(5, r.Length, t.id + " 대사 5개");
+                    Assert.AreEqual(charF, r.ToUpperInvariant().Split('F').Length - 1, $"{t.id} {r}: 여자 목소리 수가 여자 캐릭터 수와 같아야 성별이 모두 맞음");
+                }
+            }
+        }
+
+        [Test]
         public void Casting_NoData_IsIdentity()
         {
             CollectionAssert.AreEqual(new[] { 0, 1, 2, 3, 4 }, Casting.Assign("bank", 1, new[] { 4, 3, 2, 1, 0 }, null, new Casting.Data()));
