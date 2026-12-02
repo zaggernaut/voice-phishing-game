@@ -26,6 +26,7 @@ namespace Phishing.Stage
             if (prefab == null) return base.CreateCharacter(id, slot);
             var go = Instantiate(prefab);
             if (go.GetComponent<MouthFlap>() == null) go.AddComponent<MouthFlap>();
+            if (go.GetComponent<MaterialTintSync>() == null) go.AddComponent<MaterialTintSync>();
             if (go.GetComponentInChildren<Animator>() == null)
                 Debug.LogWarning($"[StageView] {name} 프리팹에 Animator 가 없어요. 움직임 없이 진행합니다.");
             return go;
