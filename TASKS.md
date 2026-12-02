@@ -23,7 +23,7 @@
 - [ ] Play로 한 판 끝까지 → Console 빨간 오류가 있으면 고치기 (코드는 Unity 없이 작성돼서 처음 열 때 작은 오류가 있을 수 있음)
 - [ ] Window → General → Test Runner → EditMode → Run All 통과
 - [ ] 화면 크기 다듬기: 1920×1080, 2400×1080(휴대폰) 두 가지 Game 창 크기에서 글자가 잘리지 않는지
-- [ ] 강주희 캐릭터가 들어오면 카메라 위치(`GameRoot.SetupCamera`)와 이름표 높이 맞추기
+- [ ] 강주희 캐릭터가 들어오면 카메라 위치(`Flow/CameraDirector`)와 이름표 높이 맞추기
 - [ ] 11/26 WebGL 빌드, itch.io 비공개 업로드
 - [ ] PR 리뷰·합치기 (main 에 합치는 사람 = 승재)
 

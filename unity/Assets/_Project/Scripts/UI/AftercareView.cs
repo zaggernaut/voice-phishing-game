@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Phishing.Content;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -9,6 +10,9 @@ namespace Phishing.UI
     /// H-0 안내, H-1 ~ H-7·H-10 순서 맞추기 판, H-8·H-9 결과.
     /// 카드는 끌어서 놓거나(H-2·H-3·H-4·H-10), 눌러서 놓는다(남은 카드 → 첫 빈 칸, 놓인 카드 → 제자리).
     /// 판 크기는 1680×620 고정(패널이 화면 크기에 맞춰 늘어남).
+    /// 12-02 A안 수정본: 카드는 끌 수 있으므로 입체(아래 두께), 빈 칸·제자리는 평평한 흐린 테두리, 버튼은 입체.
+    /// 12-02 카드 소리: 끌기 = 끌기 시작 「스르륵」 → 칸에 놓을 때 「톡」. 누르기 = 칸에 들어가는 카드는 손을 떼자마자 「톡」만.
+    /// 제자리로 돌아갈 때(칸 밖에 놓음 / 칸에 있는 카드를 누름)는 가벼운 「슥」. 누르는 순간(손을 떼기 전)에는 소리 없음.
     /// </summary>
     public class AftercareView
     {
@@ -59,16 +63,19 @@ namespace Phishing.UI
             intro = Ui.Box("H-0");
             intro.style.flexGrow = 1;
             Ui.Center(intro);
-            intro.Add(Ui.Text(Txt.RoundsDone, 88, Ui.Ink, true));
+            intro.Add(Ui.Head(Txt.RoundsDone, 90, Ui.Ink));
             intro.Add(Ui.Gap(20));
-            intro.Add(Ui.Text(Txt.LetsPretend, Ui.Body, Ui.Ink));
-            intro.Add(Ui.Gap(40));
-            introSituation = Ui.Text("", 72, Ui.Red, true);
+            intro.Add(Ui.Text(Txt.LetsPretend, Ui.Body, Ui.Ink, true));
+            intro.Add(Ui.Gap(38));
+            introSituation = Ui.Text("", 69, Ui.Red, true);
+            introSituation.style.backgroundColor = Ui.Paper;
+            Ui.Border(introSituation, 5, Ui.Red);
+            Ui.Radius(introSituation, 33); Ui.Pad(introSituation, 21, 51);
             intro.Add(introSituation);
-            intro.Add(Ui.Gap(30));
-            intro.Add(Ui.Text(Txt.HowToOrder, Ui.Small, Ui.Gray));
-            intro.Add(Ui.Gap(50));
-            intro.Add(Ui.Btn(Txt.StartTheme, () => StartPressed?.Invoke(), Ui.Kind.Primary, 64, 520, 160));
+            intro.Add(Ui.Gap(32));
+            intro.Add(Ui.Text(Txt.HowToOrder, Ui.Small, Ui.Gray, true));
+            intro.Add(Ui.Gap(46));
+            intro.Add(Ui.Btn(Txt.StartTheme, () => StartPressed?.Invoke(), Ui.Kind.Primary, 66, 570, 150));
             Root.Add(intro);
 
             // H-1 판
@@ -88,10 +95,10 @@ namespace Phishing.UI
                 s.style.position = Position.Absolute;
                 s.style.left = SlotX(i); s.style.top = SlotY; s.style.width = CardW; s.style.height = CardH;
                 Ui.Radius(s, 28);
-                var num = Ui.Text((i + 1).ToString(), 60, Ui.Gray, true);
+                var num = Ui.Head((i + 1).ToString(), 60, new Color32(0xA8, 0xA2, 0x9E, 0xFF));
                 num.style.position = Position.Absolute; num.style.left = 20; num.style.top = 8;
                 s.Add(num);
-                slotHints[i] = Ui.Text(Txt.Swap, Ui.Small, Ui.Paper, true);
+                slotHints[i] = Ui.Head(Txt.Swap, 34, Ui.Paper);
                 slotHints[i].style.position = Position.Absolute; slotHints[i].style.right = 20; slotHints[i].style.top = 10;
                 s.Add(slotHints[i]);
                 slotBoxes[i] = s;
@@ -101,7 +108,7 @@ namespace Phishing.UI
                 h.style.position = Position.Absolute;
                 h.style.left = SlotX(i); h.style.top = HomeY; h.style.width = CardW; h.style.height = CardH;
                 Ui.Radius(h, 28);
-                Ui.Border(h, 4, new Color(0f, 0f, 0f, 0.18f));
+                Ui.Border(h, 4, new Color32(0xD6, 0xD3, 0xD1, 0xFF));
                 homeBoxes[i] = h;
                 boardArea.Add(h);
             }
@@ -111,12 +118,12 @@ namespace Phishing.UI
                 var e = Ui.Box($"Card{c + 1}");
                 e.style.position = Position.Absolute;
                 e.style.width = CardW; e.style.height = CardH;
-                e.style.backgroundColor = Ui.Paper;
-                Ui.Radius(e, 28);
-                Ui.Border(e, 5, Ui.Blue);
+                Ui.Radius(e, 30);
+                Ui.Raise(e, Ui.Paper, Ui.Navy, Ui.Ink, 6f, 12f); // 끌 수 있는 카드는 입체 (12-02)
                 Ui.Center(e, FlexDirection.Row);
                 Ui.Pad(e, 16, 24);
-                var grip = Ui.Text("⠿", 48, Ui.Gray);
+                e.style.paddingBottom = 4;
+                var grip = Ui.Text("⠿", 48, new Color32(0x9C, 0xA3, 0xAF, 0xFF));
                 grip.style.marginRight = 12;
                 grip.pickingMode = PickingMode.Ignore;
                 e.Add(grip);
@@ -144,17 +151,17 @@ namespace Phishing.UI
             result = Ui.Box("H-8");
             result.style.flexGrow = 1;
             Ui.Center(result);
-            resultTitle = Ui.Text("", 88, Ui.Green, true);
+            resultTitle = Ui.Head("", 78, Ui.Green);
             result.Add(resultTitle);
             result.Add(Ui.Gap(30));
             resultLists = Ui.Row();
             resultLists.style.alignItems = Align.FlexStart;
             result.Add(resultLists);
             result.Add(Ui.Gap(30));
-            resultNote = Ui.Text(Txt.OrderRemember, Ui.Body, Ui.Ink);
+            resultNote = Ui.Text(Txt.OrderRemember, 47, Ui.Ink, true);
             result.Add(resultNote);
             result.Add(Ui.Gap(40));
-            result.Add(Ui.Btn(Txt.Next, () => NextPressed?.Invoke(), Ui.Kind.Primary, 64, 420, 160));
+            result.Add(Ui.Btn(Txt.Next, () => NextPressed?.Invoke(), Ui.Kind.Primary, 60, 450, 144));
             Root.Add(result);
 
             ShowPart(0);
@@ -256,8 +263,10 @@ namespace Phishing.UI
             if (!dragging && (p - dragStart).magnitude > DragThreshold)
             {
                 dragging = true; // H-2
+                GameSound.Play(Sfx.CardPick); // 끌기 시작 「스르륵」
                 cards[card].BringToFront();
                 cards[card].style.scale = new StyleScale(new Scale(new Vector3(1.06f, 1.06f, 1f)));
+                cards[card].style.rotate = new StyleRotate(new Rotate(new Angle(-3f, AngleUnit.Degree))); // 손에 든 것처럼 살짝 기울임
             }
             if (!dragging) return;
             var pos = p - grabOffset;
@@ -274,17 +283,18 @@ namespace Phishing.UI
             int pointer = ev.pointerId;
             if (dragging)
             {
-                if (hoverSlot >= 0) PlaceInto(card, hoverSlot);   // H-3 / H-10
-                else SnapTo(card, Rest(card), false);              // H-4 제자리로
+                if (hoverSlot >= 0) { PlaceInto(card, hoverSlot); GameSound.Play(Sfx.CardDrop); }    // H-3 / H-10 「톡」(바꾸기도 한 번만)
+                else { SnapTo(card, Rest(card), false); GameSound.Play(Sfx.CardReturn); }               // H-4 제자리로 「슥」
             }
             else
             {
                 // 누르기: 남은 카드 → 첫 빈 칸 / 놓인 카드 → 제자리(한 장만 빼기)
-                if (cardSlot[card] >= 0) Unplace(card);
+                if (cardSlot[card] >= 0) { Unplace(card); GameSound.Play(Sfx.CardReturn); } // 칸에서 빼기 「슥」
                 else
                 {
                     int empty = Array.IndexOf(slotCard, -1);
-                    if (empty >= 0) PlaceInto(card, empty);
+                    if (empty >= 0) { PlaceInto(card, empty); GameSound.Play(Sfx.CardDrop); } // 누르기는 「스르륵」 없이 손을 떼자마자 「톡」
+                    // 빈 칸이 없으면 아무 일도 없으므로 소리도 없음
                 }
             }
             EndDrag(); // dragCard = -1 이 된 뒤에 놓아야 PointerCaptureOut 이 다시 처리하지 않는다
@@ -294,13 +304,17 @@ namespace Phishing.UI
         void OnCaptureLost(int card)
         {
             if (card != dragCard) return;
-            if (dragging) SnapTo(card, Rest(card), false);
+            if (dragging) { SnapTo(card, Rest(card), false); GameSound.Play(Sfx.CardReturn); }
             EndDrag();
         }
 
         void EndDrag()
         {
-            if (dragCard >= 0) cards[dragCard].style.scale = new StyleScale(new Scale(Vector3.one));
+            if (dragCard >= 0)
+            {
+                cards[dragCard].style.scale = new StyleScale(new Scale(Vector3.one));
+                cards[dragCard].style.rotate = new StyleRotate(new Rotate(new Angle(0f, AngleUnit.Degree)));
+            }
             dragCard = -1; dragPointer = -1; dragging = false; hoverSlot = -1;
             RefreshBoard();
             Touched?.Invoke();
@@ -353,9 +367,9 @@ namespace Phishing.UI
                 bool hover = dragging && hoverSlot == i;
                 bool filled = slotCard[i] >= 0 && slotCard[i] != dragCard;
                 var s = slotBoxes[i];
-                Color bg = hover ? (filled ? new Color(1f, 0.85f, 0.7f) : Ui.BlueSoft) : new Color(1f, 1f, 1f, 0.6f);
+                Color bg = hover ? (filled ? new Color(1f, 0.85f, 0.7f) : Ui.BlueSoft) : new Color(1f, 1f, 1f, 0.45f);
                 s.style.backgroundColor = bg;
-                Ui.Border(s, hover ? 8 : 4, hover ? (filled ? Ui.Orange : Ui.Blue) : new Color(0f, 0f, 0f, 0.25f));
+                Ui.Border(s, hover ? 8 : 5, hover ? (filled ? Ui.Orange : Ui.Blue) : (Color)new Color32(0xB8, 0xAE, 0x9C, 0xFF));
                 Ui.Show(slotHints[i], hover && filled);
                 slotHints[i].style.backgroundColor = Ui.Orange;
                 Ui.Radius(slotHints[i], 14); Ui.Pad(slotHints[i], 4, 14);
@@ -383,19 +397,22 @@ namespace Phishing.UI
 
         VisualElement OrderList(string title, int[] order, Color accent)
         {
-            var box = Ui.Card(Ui.Paper, 28, 26, 40);
-            box.style.marginLeft = 20; box.style.marginRight = 20;
-            box.style.width = 760;
+            var box = Ui.Card(Ui.Paper, 33, 24, 36);
+            box.style.marginLeft = 22; box.style.marginRight = 22;
+            box.style.width = 840;
             Ui.Border(box, 5, accent);
-            var t = Ui.Text(title, Ui.Small, accent, true);
+            var t = Ui.Head(title, 40, accent);
             t.style.unityTextAlign = TextAnchor.MiddleLeft;
             box.Add(t);
             for (int i = 0; i < order.Length; i++)
             {
                 string text = order[i] >= 0 && order[i] < cardTexts.Count ? cardTexts[order[i]] : "-";
-                var l = Ui.Text($"{i + 1}. {text}", 42, Ui.Ink);
+                var l = Ui.Text($"{i + 1}. {text}", 37, Ui.Ink, true);
                 l.style.unityTextAlign = TextAnchor.MiddleLeft;
-                l.style.marginTop = 12;
+                l.style.marginTop = 10;
+                l.style.paddingTop = 10;
+                l.style.borderTopWidth = 3;
+                l.style.borderTopColor = (Color)new Color32(0xEE, 0xE8, 0xDD, 0xFF);
                 box.Add(l);
             }
             return box;

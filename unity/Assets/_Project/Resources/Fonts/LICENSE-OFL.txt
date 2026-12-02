@@ -3,3 +3,10 @@ NotoSansKR-Medium.ttf / NotoSansKR-Bold.ttf
 - 기호 ↺ 는 Noto Sans Math, ✕ ⠿ 는 Noto Sans Symbols 2 에서 가져왔습니다.
 - 모두 SIL Open Font License 1.1 (https://openfontlicense.org) 을 따릅니다.
 - 만드는 방법: tools/make_fonts.py
+
+GameRound-ExtraBold.ttf (12-02, 제목·버튼·이름표용 게임 글꼴)
+- 나눔스퀘어라운드 ExtraBold (Copyright ⓒ 2017 NAVER Corporation. Font designed by Sandoll Communications Inc.) 에서 이 게임에서 쓰는 글자만 남긴 판입니다.
+- 기호 ↺ 는 Noto Sans Math, ✕ ⠿ 는 Noto Sans Symbols 2, ✓ 는 Noto Sans KR(굵기 700) 에서 가져왔습니다.
+- 네이버 나눔글꼴은 SIL Open Font License 1.1 입니다. 고친 글꼴은 원래 예약된 글꼴 이름을 쓰지 않으므로 글꼴 이름을 GameRound 로 바꿨습니다.
+- 고친 글꼴도 같은 라이선스(OFL)로만 나눌 수 있고, 글꼴 파일만 따로 팔 수 없습니다.
+- 만드는 방법: tools/make_fonts.py (받은 글꼴 폴더에 nsr.ttf = NanumSquareRoundEB.ttf 를 넣고 실행)

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Phishing.Core;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -23,6 +24,7 @@ namespace Phishing.UI
         public readonly ThemeResultView ThemeResult;
         public readonly OverlayViews Overlays;
         readonly Label toast;
+        readonly VisualElement curtain;
         float toastUntil;
 
         /// <summary>화면 어디든 누르면 불림(20초 재안내 타이머 초기화용).</summary>
@@ -47,7 +49,11 @@ namespace Phishing.UI
             doc.panelSettings = settings;
             go.SetActive(true);
 
-            Ui.SetFonts(Resources.Load<Font>("Fonts/NotoSansKR-Medium"), Resources.Load<Font>("Fonts/NotoSansKR-Bold"));
+            // 본문 = Noto Sans KR, 제목·버튼·이름표 = GameRound(나눔스퀘어라운드 ExtraBold 를 줄인 판, 12-02). 없으면 굵은 본문 글꼴로
+            Ui.SetFonts(Resources.Load<Font>("Fonts/NotoSansKR-Medium"), Resources.Load<Font>("Fonts/NotoSansKR-Bold"),
+                        Resources.Load<Font>("Fonts/GameRound-ExtraBold"));
+            // 게임 커서: 노란 화살표, 고르기 화면 사람 위에서는 조준경 (휴대폰에는 커서가 없어 PC에서만, 12-02)
+            Ui.SetCursors(Resources.Load<Texture2D>("UI/cursor_arrow"), Resources.Load<Texture2D>("UI/cursor_aim"));
 
             Root = doc.rootVisualElement;
             Root.pickingMode = PickingMode.Ignore;
@@ -72,6 +78,19 @@ namespace Phishing.UI
             Root.Add(ThemeSelect.Root);
             Root.Add(Aftercare.Root);
             Root.Add(ThemeResult.Root);
+
+            // 라운드가 시작될 때(사람이 바뀌는 순간) 어두운 막이 걷히듯 밝아지는 전환 (12-01)
+            curtain = Ui.Box("Curtain");
+            Ui.Fill(curtain);
+            curtain.style.backgroundColor = new Color(0.05f, 0.07f, 0.12f, 1f);
+            curtain.pickingMode = PickingMode.Ignore;
+            Ui.Show(curtain, false);
+            Root.Add(curtain);
+
+            // 큰 화면은 처음에 모두 숨겨 둔다(불러오는 중 화면만). 이후 ShowState 가 부드럽게 바꾼다
+            Ui.Show(Start.Root, false); Ui.Show(ThemeSelect.Root, false); Ui.Show(Hud.Root, false);
+            Ui.Show(RoundResult.Root, false); Ui.Show(Aftercare.Root, false); Ui.Show(ThemeResult.Root, false);
+
             Root.Add(Overlays.Pause);
             Root.Add(Overlays.Quit);
             Root.Add(Overlays.Rotate);
@@ -91,13 +110,15 @@ namespace Phishing.UI
         {
             bool inRound = s == Phishing.GameState.Intro || s == Phishing.GameState.Speaking || s == Phishing.GameState.Choose || s == Phishing.GameState.Judging || s == Phishing.GameState.Result;
             bool inCare = s == Phishing.GameState.AftercareIntro || s == Phishing.GameState.Aftercare || s == Phishing.GameState.AftercareResult;
-            Ui.Show(Loading.Root, s == Phishing.GameState.Loading);
-            Ui.Show(Start.Root, s == Phishing.GameState.Start);
-            Ui.Show(ThemeSelect.Root, s == Phishing.GameState.ThemeSelect);
-            Ui.Show(Hud.Root, inRound || inCare);
-            Ui.Show(RoundResult.Root, s == Phishing.GameState.Result);
-            Ui.Show(Aftercare.Root, inCare);
-            Ui.Show(ThemeResult.Root, s == Phishing.GameState.ThemeResult);
+            // 화면 전환: 확 바뀌지 않게 흐려지고 나타난다(채점 판은 아래에서 올라온다) (12-01)
+            Ui.FadeShow(Loading.Root, s == Phishing.GameState.Loading);
+            Ui.FadeShow(Start.Root, s == Phishing.GameState.Start);
+            Ui.FadeShow(ThemeSelect.Root, s == Phishing.GameState.ThemeSelect);
+            Ui.FadeShow(Hud.Root, inRound || inCare);
+            Ui.FadeShow(RoundResult.Root, s == Phishing.GameState.Result, 60f);
+            Ui.FadeShow(Aftercare.Root, inCare, 30f);
+            Ui.FadeShow(ThemeResult.Root, s == Phishing.GameState.ThemeResult, 30f);
+            if (s == Phishing.GameState.Intro) Curtain();
             if (!inRound) Tags.SetMode(PeopleTagsView.Mode.Hidden);
             if (inCare)
             {
@@ -119,10 +140,50 @@ namespace Phishing.UI
             toastUntil = Time.unscaledTime + seconds;
         }
 
+        /// <summary>어두운 막을 덮었다가 천천히 걷는다(라운드 시작 때 사람·카메라가 확 바뀌는 것을 가림).</summary>
+        public void Curtain(float seconds = 0.6f)
+        {
+            curtain.style.transitionProperty = new List<StylePropertyName> { new StylePropertyName("opacity") };
+            curtain.style.transitionDuration = new List<TimeValue> { new TimeValue(0f, TimeUnit.Second) };
+            curtain.style.opacity = 1f;
+            Ui.Show(curtain, true);
+            curtain.schedule.Execute(() =>
+            {
+                curtain.style.transitionDuration = new List<TimeValue> { new TimeValue(seconds, TimeUnit.Second) };
+                curtain.style.opacity = 0f;
+            }).StartingIn(80);
+            curtain.schedule.Execute(() => { if (curtain.style.opacity.value < 0.01f) Ui.Show(curtain, false); })
+                   .StartingIn(80 + (long)(seconds * 1000f) + 50);
+        }
+
         public void Tick(float dt)
         {
             if (toastUntil > 0f && Time.unscaledTime > toastUntil) { Ui.Show(toast, false); toastUntil = 0f; }
             Aftercare.Tick(dt);
+            UpdateHover();
+        }
+
+        /// <summary>마우스 아래를 보고: 켜진 버튼(Ui.PressClass) → 살짝 키우고 노란 화살표,
+        /// 고르기 화면의 사람(Ui.AimClass) → 조준경 커서, 그 밖 → 노란 화살표 커서. 휴대폰(터치)에서는 마우스가 없으므로 하지 않는다.</summary>
+        void UpdateHover()
+        {
+            if (Root.panel == null) return;
+            Vector3 m;
+            try
+            {
+                if (Input.touchSupported) { Ui.SetPointer(null, false); return; }
+                m = Input.mousePosition;
+            }
+            catch (InvalidOperationException) { return; }
+            var pos = RuntimePanelUtils.ScreenToPanel(Root.panel, new Vector2(m.x, Screen.height - m.y));
+            VisualElement press = null;
+            bool aim = false;
+            for (var e = Root.panel.Pick(pos); e != null; e = e.parent)
+            {
+                if (e.ClassListContains(Ui.PressClass)) { if (e.enabledInHierarchy) press = e; break; }
+                if (e.ClassListContains(Ui.AimClass)) { aim = true; break; }
+            }
+            Ui.SetPointer(press, aim);
         }
     }
 }
