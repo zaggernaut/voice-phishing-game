@@ -36,8 +36,10 @@ namespace Phishing.UI
             settings.name = "RuntimePanelSettings";
             settings.scaleMode = PanelScaleMode.ScaleWithScreenSize;
             settings.referenceResolution = new Vector2Int(1920, 1080);
-            settings.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
-            settings.match = 0.5f;
+            // Expand: 1920×1080 판 전체가 언제나 화면 안에 들어오게 줄인다(남는 쪽은 넓어짐).
+            // 예전 MatchWidthOrHeight(0.5)는 휴대폰 가로(약 19.5:9)나 주소창이 높이를 먹은 브라우저에서
+            // 판 높이가 1080보다 작아져, 아래쪽(T 화면 [시작하기] 등)이 화면 밖으로 밀렸다(12-03).
+            settings.screenMatchMode = PanelScreenMatchMode.Expand;
             settings.clearColor = false;
             var theme = Resources.Load<ThemeStyleSheet>("UI/RuntimeTheme");
             if (theme != null) settings.themeStyleSheet = theme;
