@@ -49,8 +49,8 @@ namespace Phishing.UI
             doc.panelSettings = settings;
             go.SetActive(true);
 
-            // 본문 = Noto Sans KR, 제목·버튼·이름표 = GameRound(나눔스퀘어라운드 ExtraBold 를 줄인 판, 12-02). 없으면 굵은 본문 글꼴로
-            Ui.SetFonts(Resources.Load<Font>("Fonts/NotoSansKR-Medium"), Resources.Load<Font>("Fonts/NotoSansKR-Bold"),
+            // 본문 = GameSans(Pretendard Medium·Bold 를 줄인 판, 12-03), 제목·버튼·이름표 = GameRound(나눔스퀘어라운드 ExtraBold 를 줄인 판, 12-02). 없으면 굵은 본문 글꼴로
+            Ui.SetFonts(Resources.Load<Font>("Fonts/GameSans-Medium"), Resources.Load<Font>("Fonts/GameSans-Bold"),
                         Resources.Load<Font>("Fonts/GameRound-ExtraBold"));
             // 게임 커서: 노란 화살표, 고르기 화면 사람 위에서는 조준경 (휴대폰에는 커서가 없어 PC에서만, 12-02)
             Ui.SetCursors(Resources.Load<Texture2D>("UI/cursor_arrow"), Resources.Load<Texture2D>("UI/cursor_aim"));

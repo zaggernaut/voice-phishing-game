@@ -25,7 +25,7 @@ Cursor를 쓰면 같은 내용을 `AGENTS.md`로도 둔다. 사람이 읽어도 
 | 비동기 | 코루틴 또는 `Awaitable` (Unity 6 기본) |
 | 데이터 | `Resources/Content/script.json` → `JsonUtility`로 읽음 |
 | 음성 | `AudioSource` 하나 + `Resources/Audio/*.mp3` |
-| 글꼴 | `Resources/Fonts/NotoSansKR-Medium·Bold.ttf` (쓰는 글자만 남긴 판, 새 글자가 생기면 `tools/make_fonts.py`) |
+| 글꼴 | 본문 `Resources/Fonts/GameSans-Medium·Bold.ttf`(Pretendard), 제목·버튼 `GameRound-ExtraBold.ttf`(나눔스퀘어라운드) (쓰는 글자만 남긴 판, 새 글자가 생기면 `tools/make_fonts.py`) |
 | 테스트 | Unity Test Framework (EditMode) — 채점, 섞기, 데이터 검사 |
 
 - **씬은 `Main.unity` 하나.** 씬에는 카메라와 `GameRoot` 오브젝트만 둔다. `GameRoot.cs`가 실행될 때 `Resources`에서 프리팹·데이터를 불러와 무대·음성·화면을 코드로 만든다. 씬이 비어 있어도 Play 하면 `GameRoot`가 저절로 생긴다.
