@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <!-- viewport-fit 은 기본(auto): Safari 가 노치·홈 막대 자리를 비워 두고 그 안에만 그린다 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>{{{ PRODUCT_NAME }}}</title>
+    <style>
+      /* 휴대폰 브라우저의 주소창·탭 막대를 뺀 「실제로 보이는 높이」에 게임을 꼭 맞춘다(12-03).
+         Unity 기본 템플릿은 height:100% 라서 iOS Safari 탭 막대가 보이면 아래가 화면 밖으로 잘렸다.
+         CSS 는 dvh(보이는 높이)로, JS 는 visualViewport 높이로 한 번 더 맞춘다. */
+      html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #F6F1E7; }
+      body { position: fixed; inset: 0; overscroll-behavior: none; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+      #unity-container { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100dvh; }
+      #unity-canvas { display: block; width: 100%; height: 100%; background: #F6F1E7; outline: none; }
+      #unity-loading { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(60vw, 480px); }
+      #unity-progress-empty { height: 14px; border-radius: 7px; background: #E2D8C6; overflow: hidden; }
+      #unity-progress-full { height: 100%; width: 0%; border-radius: 7px; background: #1E2A4A; transition: width 0.2s; }
+      #unity-warning { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); font: 16px sans-serif; display: none; }
+      #unity-warning div { padding: 8px 12px; margin-bottom: 4px; border-radius: 6px; }
+    </style>
+  </head>
+  <body>
+    <div id="unity-container">
+      <canvas id="unity-canvas" tabindex="-1"></canvas>
+      <div id="unity-loading">
+        <div id="unity-progress-empty"><div id="unity-progress-full"></div></div>
+      </div>
+      <div id="unity-warning"></div>
+    </div>
+    <script>
+      var container = document.querySelector("#unity-container");
+      var canvas = document.querySelector("#unity-canvas");
+      var loading = document.querySelector("#unity-loading");
+      var progressFull = document.querySelector("#unity-progress-full");
+      var warningBanner = document.querySelector("#unity-warning");
+
+      // 보이는 영역 크기로 게임 칸을 맞춘다. 주소창이 나타나거나 숨거나, 가로·세로를 돌릴 때마다 다시 맞춘다.
+      function fitToVisibleArea() {
+        var vv = window.visualViewport;
+        var w = vv ? vv.width : window.innerWidth;
+        var h = vv ? vv.height : window.innerHeight;
+        container.style.width = Math.round(w) + "px";
+        container.style.height = Math.round(h) + "px";
+        window.scrollTo(0, 0);
+      }
+      fitToVisibleArea();
+      window.addEventListener("resize", fitToVisibleArea);
+      window.addEventListener("orientationchange", function () { setTimeout(fitToVisibleArea, 300); });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", fitToVisibleArea);
+        window.visualViewport.addEventListener("scroll", fitToVisibleArea);
+      }
+
+      function unityShowBanner(msg, type) {
+        function updateBannerVisibility() {
+          warningBanner.style.display = warningBanner.children.length ? "block" : "none";
+        }
+        var div = document.createElement("div");
+        div.innerHTML = msg;
+        warningBanner.appendChild(div);
+        if (type == "error") div.style = "background: red; color: white;";
+        else {
+          if (type == "warning") div.style = "background: #FDE68A;";
+          setTimeout(function () { warningBanner.removeChild(div); updateBannerVisibility(); }, 5000);
+        }
+        updateBannerVisibility();
+      }
+
+      var buildUrl = "Build";
+      var loaderUrl = buildUrl + "/{{{ LOADER_FILENAME }}}";
+      var config = {
+        arguments: [],
+        dataUrl: buildUrl + "/{{{ DATA_FILENAME }}}",
+        frameworkUrl: buildUrl + "/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_THREADS
+        workerUrl: buildUrl + "/{{{ WORKER_FILENAME }}}",
+#endif
+#if USE_WASM
+        codeUrl: buildUrl + "/{{{ CODE_FILENAME }}}",
+#endif
+#if MEMORY_FILENAME
+        memoryUrl: buildUrl + "/{{{ MEMORY_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+        symbolsUrl: buildUrl + "/{{{ SYMBOLS_FILENAME }}}",
+#endif
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+        showBanner: unityShowBanner,
+      };
+
+      var script = document.createElement("script");
+      script.src = loaderUrl;
+      script.onload = function () {
+        createUnityInstance(canvas, config, function (progress) {
+          progressFull.style.width = 100 * progress + "%";
+        }).then(function (unityInstance) {
+          loading.style.display = "none";
+          fitToVisibleArea();
+        }).catch(function (message) {
+          alert(message);
+        });
+      };
+      document.body.appendChild(script);
+    </script>
+  </body>
+</html>
