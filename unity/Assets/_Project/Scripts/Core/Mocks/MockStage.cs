@@ -8,12 +8,14 @@ namespace Phishing.Core.Mocks
     /// <summary>
     /// 가짜 무대: 기본 도형으로 방·문·캐릭터(캡슐 5개)를 만든다. 에셋이 하나도 없어도 게임 전체가 돈다.
     /// 진짜 무대(Scripts/Stage/StageView)는 이 클래스를 상속해서 CreateCharacter·BuildRoom·On* 만 바꾼다.
-    /// 좌표: 미터, 캐릭터는 z=0 줄에 x = -4.4 ~ 4.4 (2.2m 간격), 문은 뒤쪽(z=+4) 가운데, 카메라는 z=-10.4 ~ -7.9 에서 앞을 본다(장면별 위치는 Flow/CameraDirector).
+    /// 좌표: 미터, 캐릭터는 z=0 줄에 x = -4.4 ~ 4.4 (2.2m 간격), 문은 뒷벽(z = BackWallZ = 2) 가운데, 카메라는 z=-10.4 ~ -7.9 에서 앞을 본다(장면별 위치는 Flow/CameraDirector).
     /// </summary>
     public class MockStage : MonoBehaviour, IStage
     {
         public static readonly float[] SlotX = { -4.4f, -2.2f, 0f, 2.2f, 4.4f };
-        public static readonly Vector3 DoorPos = new Vector3(0f, 0f, 4f);
+        /// <summary>뒷벽 안쪽 면 z. 12-04: 4 → 2 (뒷벽을 캐릭터 쪽으로 당겨 테마 배경이 덜 작아 보이게). 문도 이 벽에 있다.</summary>
+        public const float BackWallZ = 2f;
+        public static readonly Vector3 DoorPos = new Vector3(0f, 0f, BackWallZ);
 
         protected readonly GameObject[] chars = new GameObject[5];
         readonly GameObject[] rings = new GameObject[5];
@@ -45,6 +47,7 @@ namespace Phishing.Core.Mocks
         {
             Clear();
             themeId = id;
+            OnThemeLoaded(id);
             for (int i = 0; i < 5; i++)
             {
                 int who = charOfSlot != null && charOfSlot.Length == 5 ? charOfSlot[i] : i;
@@ -214,14 +217,15 @@ namespace Phishing.Core.Mocks
             roomRoot.SetParent(transform, false);
 
             MakeBox("Floor", new Vector3(0f, -0.05f, -2f), new Vector3(16f, 0.1f, 18f), new Color(0.78f, 0.7f, 0.6f));
-            MakeBox("BackWall", new Vector3(0f, 3f, 5f), new Vector3(16f, 6f, 0.2f), new Color(0.93f, 0.9f, 0.84f));
+            // 뒷벽·문은 BackWallZ 기준(예전 z 5·4.86·4.78 에서 2 만큼 앞으로, 12-04)
+            MakeBox("BackWall", new Vector3(0f, 3f, BackWallZ + 1f), new Vector3(16f, 6f, 0.2f), new Color(0.93f, 0.9f, 0.84f));
             MakeBox("LeftWall", new Vector3(-8f, 3f, -2f), new Vector3(0.2f, 6f, 14f), new Color(0.88f, 0.85f, 0.79f));
             MakeBox("RightWall", new Vector3(8f, 3f, -2f), new Vector3(0.2f, 6f, 14f), new Color(0.88f, 0.85f, 0.79f));
-            MakeBox("DoorFrame", new Vector3(0f, 1.15f, 4.86f), new Vector3(1.6f, 2.4f, 0.1f), new Color(0.35f, 0.25f, 0.18f));
+            MakeBox("DoorFrame", new Vector3(0f, 1.15f, BackWallZ + 0.86f), new Vector3(1.6f, 2.4f, 0.1f), new Color(0.35f, 0.25f, 0.18f));
 
             doorHinge = new GameObject("DoorHinge").transform;
             doorHinge.SetParent(roomRoot, false);
-            doorHinge.localPosition = new Vector3(-0.7f, 0f, 4.78f);
+            doorHinge.localPosition = new Vector3(-0.7f, 0f, BackWallZ + 0.78f);
             var panel = MakeBox("Door", Vector3.zero, new Vector3(1.4f, 2.2f, 0.08f), new Color(0.55f, 0.38f, 0.24f));
             panel.transform.SetParent(doorHinge, false);
             panel.transform.localPosition = new Vector3(0.7f, 1.1f, 0f);
@@ -235,6 +239,9 @@ namespace Phishing.Core.Mocks
                 light.transform.SetParent(transform, false);
             }
         }
+
+        /// <summary>LoadTheme 때마다(캐릭터를 세우기 전). 진짜 무대는 여기서 테마 배경을 바꾼다(12-04).</summary>
+        protected virtual void OnThemeLoaded(string id) { }
 
         protected virtual void OnWalk(int slot, bool walking) { }
         protected virtual void OnTalk(int slot, bool talking) { }

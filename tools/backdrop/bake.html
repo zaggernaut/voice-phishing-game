@@ -1,0 +1,39 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<style>
+@font-face{font-family:GR;src:url(../../unity/Assets/_Project/Resources/Fonts/GameRound-ExtraBold.ttf)}
+@font-face{font-family:GS;src:url(../../unity/Assets/_Project/Resources/Fonts/GameSans-Bold.ttf);font-weight:700}
+body{margin:0;background:#000}canvas{display:block}</style></head><body><canvas id="c"></canvas>
+<script type="module">
+// 게임에 넣을 그림 굽기. mode=back: 뒷벽 그림(4096×1024) / empty: 빈 방(색 맞추기용) / floortex: 바닥 무늬 원본
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import * as K from './kit.js';
+import {THEMES, shell} from './themes.js';
+const q = new URLSearchParams(location.search), mode = q.get('mode'), id = q.get('theme'), T = THEMES[id];
+await document.fonts.load('700 40px GS'); await document.fonts.load('40px GR');
+K.seed(11);
+if (mode === 'floortex') { window.out = K.floorTex(T.floor).image.toDataURL('image/png'); window.ready = true; }
+else {
+  const {HX, HT, D, EYE} = K.ROOM, W = 4096, H = 1024;
+  const renderer = new THREE.WebGLRenderer({canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true});
+  renderer.setPixelRatio(1); renderer.setSize(W, H);
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .86;
+  const scene = new THREE.Scene(); scene.background = new THREE.Color('#202328');
+  const root = new THREE.Group(); scene.add(root);
+  if (mode === 'back') T.build.call(T, root); else shell(root, T, T.depth);
+  const cam = new THREE.PerspectiveCamera(); cam.position.set(0, EYE, D); cam.near = .5; cam.far = 60;
+  const n = cam.near; cam.projectionMatrix.makePerspective(-HX * n / D, HX * n / D, (HT - EYE) * n / D, -EYE * n / D, n, cam.far);
+  cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); cam.updateMatrixWorld();
+  await K.lights(scene, renderer, -T.depth, 7.5);
+  const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, cam));
+  const ao = new GTAOPass(scene, cam, W, H); ao.updateGtaoMaterial({radius: .35, distanceExponent: 1.5, thickness: 1, scale: 1.2, samples: 16}); ao.blendIntensity = .9; composer.addPass(ao);
+  composer.addPass(new OutputPass()); composer.render(); composer.render();
+  window.out = renderer.domElement.toDataURL('image/png'); window.ready = true;
+}
+</script></body></html>

@@ -9,11 +9,23 @@ namespace Phishing.Stage
     ///   자리별 프리팹이 없으면 Char_{테마}.prefab 하나를 그 자리에 쓰고, 그것도 없으면 캡슐.
     ///   외모는 화면 자리에 묶이고 역할(사기꾼·진짜)은 라운드마다 섞이므로 겉모습으로는 사기꾼을 알 수 없다.
     /// - 방:     Resources/Stage/Room.prefab (선택. 안에 "DoorHinge" 라는 이름의 빈 오브젝트가 있으면 문으로 돌린다)
+    ///           12-04: 뒷벽·문·복도는 MockStage.BackWallZ(2) 까지 앞으로 당기고, 테마 배경은 ThemeRoom 이 붙인다.
     /// - Animator 파라미터: Walk(bool) Talk(bool) Nod(trigger) Reveal(trigger)
-    /// 자리·문 좌표는 MockStage.SlotX(-4.4, -2.2, 0, 2.2, 4.4) / MockStage.DoorPos(0,0,4) 를 따른다. 바꾸려면 SlotPosition 을 override.
+    /// 자리·문 좌표는 MockStage.SlotX(-4.4, -2.2, 0, 2.2, 4.4) / MockStage.DoorPos(0,0,2) 를 따른다. 바꾸려면 SlotPosition 을 override.
     /// </summary>
     public class StageView : MockStage
     {
+        /// <summary>room.fbx 의 뒷벽 안쪽 면 z. 이 값과 MockStage.BackWallZ 의 차이만큼 뒷벽 쪽을 옮긴다.</summary>
+        const float RoomBackWallZ = 4f;
+        /// <summary>뒷벽과 함께 옮기는 room.fbx 부분(문틀·문·문 뒤 복도).</summary>
+        static readonly string[] BackWallParts =
+        {
+            "Wall_Back_left", "Wall_Back_right", "Wall_Back_above", "DoorFrame_left", "DoorFrame_right", "DoorFrame_top",
+            "DoorHinge", "Hall_Wall_L", "Hall_Wall_R", "Hall_Ceiling", "Hall_Floor", "Hall_Wall_End",
+        };
+
+        ThemeRoom themeRoom;
+
         protected override GameObject CreateCharacter(string id, int slot)
         {
             string name = CharPrefabName(id, slot);
@@ -46,7 +58,22 @@ namespace Phishing.Stage
             var room = Instantiate(roomPrefab, transform);
             room.name = "Room";
             roomRoot = room.transform;
+
+            // 12-04: 뒷벽·문·복도를 BackWallZ 까지 앞으로(배경이 덜 작아 보이게). 옆벽·바닥·천장은 ThemeRoom 이 새로 만든다.
+            var shift = new Vector3(0f, 0f, BackWallZ - RoomBackWallZ);
+            foreach (var part in BackWallParts)
+            {
+                var t = FindDeep(room.transform, part);
+                if (t != null) t.position += shift;
+            }
             doorHinge = FindDeep(room.transform, "DoorHinge");
+            IvoryDoor.Dress(room.transform, doorHinge); // 12-04: 아이보리 문 + 은회색 문틀(원래 검은 문·떠 있던 손잡이는 숨김)
+            themeRoom = new ThemeRoom(room.transform);
+        }
+
+        protected override void OnThemeLoaded(string id)
+        {
+            if (themeRoom != null && themeRoom.Current != id) themeRoom.Apply(id);
         }
 
         protected override void OnWalk(int slot, bool walking) => SetBool(slot, "Walk", walking);
