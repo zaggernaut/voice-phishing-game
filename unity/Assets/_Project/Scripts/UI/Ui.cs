@@ -262,8 +262,7 @@ namespace Phishing.UI
         {
             cursorTex[0] = CheckCursor(arrow, "cursor_arrow");
             cursorTex[1] = CheckCursor(aim, "cursor_aim");
-            cursorNow = -1;
-            UseCursor(GameCursor.Arrow);
+            cursorNow = -1; // 실제 적용은 첫 Tick 의 SetPointer 에서. 웹(WebGL)은 시작 직후 커서를 기본으로 되돌려서, 여기서 바로 바꾸면 덮어써진다
         }
 
         // 그림의 Texture Type 이 Cursor 가 아니면 SetCursor 가 빨간 오류를 내므로 미리 걸러 낸다
