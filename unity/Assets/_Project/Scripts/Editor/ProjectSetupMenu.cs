@@ -46,6 +46,8 @@ namespace Phishing.EditorTools
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Brotli;
             PlayerSettings.WebGL.decompressionFallback = true;
+            // 휴대폰 주소창·탭 막대를 뺀 보이는 높이에 맞추는 웹 페이지 틀(Assets/WebGLTemplates/Phishing, 12-03)
+            PlayerSettings.WebGL.template = "PROJECT:Phishing";
             PlayerSettings.runInBackground = false;
 
             AssetDatabase.SaveAssets();
