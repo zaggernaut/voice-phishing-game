@@ -1,8 +1,9 @@
-NotoSansKR-Medium.ttf / NotoSansKR-Bold.ttf
-- Noto Sans KR (google/fonts, ofl/notosanskr) 을 굵기 500/700 으로 고정하고 이 게임에서 쓰는 글자만 남긴 판입니다.
-- 기호 ↺ 는 Noto Sans Math, ✕ ⠿ 는 Noto Sans Symbols 2 에서 가져왔습니다.
+GameSans-Medium.ttf / GameSans-Bold.ttf (12-03, 자막·해설·안내 본문용)
+- Pretendard Medium / Bold (Copyright (c) 2021, Kil Hyung-jin (https://github.com/orioncactus/pretendard), with Reserved Font Name Pretendard.) 에서 이 게임에서 쓰는 글자만 남긴 판입니다.
+- 기호 ✕ ⠿ 는 Noto Sans Symbols 2, ☎ 는 Noto Sans KR(굵기 500) 에서 가져왔습니다.
+- Pretendard 는 SIL Open Font License 1.1 이고 예약 이름(Pretendard)이 있으므로, 고친 글꼴의 이름을 GameSans 로 바꿨습니다.
 - 모두 SIL Open Font License 1.1 (https://openfontlicense.org) 을 따릅니다.
-- 만드는 방법: tools/make_fonts.py
+- 만드는 방법: tools/make_fonts.py (받은 글꼴 폴더에 Pretendard-Medium.ttf · Pretendard-Bold.ttf 를 넣고 실행)
 
 GameRound-ExtraBold.ttf (12-02, 제목·버튼·이름표용 게임 글꼴)
 - 나눔스퀘어라운드 ExtraBold (Copyright ⓒ 2017 NAVER Corporation. Font designed by Sandoll Communications Inc.) 에서 이 게임에서 쓰는 글자만 남긴 판입니다.

@@ -22,7 +22,7 @@ unity/Assets/_Project/
   Resources/Content/script.json   대본 데이터(자동 생성)
   Resources/Audio/   mp3                                                                   (이지원)
   Resources/Stage/   Char_{테마}_{1~5}.prefab, Room.prefab                                  (강주희)
-  Resources/Fonts/   Noto Sans KR (쓰는 글자만)
+  Resources/Fonts/   GameSans = Pretendard (쓰는 글자만), GameRound = 나눔스퀘어라운드
 tools/               대본 → json, 글꼴 줄이기, 검사, Smart Merge 연결
 docs/                화면 표, 결정 기록, 대본 원본
 game/                예전 React 시험판(더 이상 쓰지 않음)
