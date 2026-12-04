@@ -1,0 +1,26 @@
+{
+  "_comment": "ThemeRoom 이 읽음(12-04). floorTile = 바닥 무늬 한 장이 덮는 길이(m), wallTile = 옆벽 무늬 한 장의 앞뒤 길이(m). tools/backdrop/make_shell.py 가 만든다.",
+  "wallTile": 2.0,
+  "themes": [
+    {
+      "id": "pros",
+      "floorTile": 2.5
+    },
+    {
+      "id": "bank",
+      "floorTile": 2.4
+    },
+    {
+      "id": "card",
+      "floorTile": 2.5
+    },
+    {
+      "id": "deli",
+      "floorTile": 6.0
+    },
+    {
+      "id": "pub",
+      "floorTile": 2.4
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "description": "테마 배경 굽기(tools/backdrop/README.md)",
+  "dependencies": { "three": "0.160.0" }
+}
