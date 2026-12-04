@@ -166,14 +166,16 @@ namespace Phishing.UI
         }
 
         /// <summary>마우스 아래를 보고: 켜진 버튼(Ui.PressClass) → 살짝 키우고 노란 화살표,
-        /// 고르기 화면의 사람(Ui.AimClass) → 조준경 커서, 그 밖 → 노란 화살표 커서. 휴대폰(터치)에서는 마우스가 없으므로 하지 않는다.</summary>
+        /// 고르기 화면의 사람(Ui.AimClass) → 조준경 커서, 그 밖 → 노란 화살표 커서. 휴대폰이나 손가락으로 누르는 중에는 하지 않는다.</summary>
         void UpdateHover()
         {
             if (Root.panel == null) return;
             Vector3 m;
             try
             {
-                if (Input.touchSupported) { Ui.SetPointer(null, false); return; }
+                // 웹(WebGL)에서는 PC 브라우저도 touchSupported 가 true 로 나와 조준경이 한 번도 안 나왔다(12-04).
+                // 그래서 '터치를 지원하는 기기'가 아니라 '휴대폰이거나 지금 손가락으로 누르는 중'일 때만 끈다.
+                if (Application.isMobilePlatform || Input.touchCount > 0) { Ui.SetPointer(null, false); return; }
                 m = Input.mousePosition;
             }
             catch (InvalidOperationException) { return; }
