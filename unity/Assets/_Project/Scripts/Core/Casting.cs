@@ -9,6 +9,7 @@ namespace Phishing.Core
     /// 대사 순서(역할)는 지금처럼 섞고, 섞인 자리마다 "그 대사 목소리와 같은 성별" 캐릭터를 골라 세운다.
     /// 그래서 사기꾼 자리는 여전히 1~5 고르게 나오고, 목소리와 겉모습 성별은 항상 맞는다.
     /// 데이터: Resources/Casting.json (없거나 그 테마가 없으면 예전처럼 자리 n = 캐릭터 n)
+    /// 12-04: voiceChars 가 있으면 목소리마다 정해진 캐릭터가 말한다(같은 목소리 = 세 라운드 내내 같은 얼굴, 성별·나이를 맞춤).
     /// </summary>
     public static class Casting
     {
@@ -21,6 +22,9 @@ namespace Phishing.Core
             public string chars;
             /// <summary>라운드 1~3 의 대사 1~5 목소리 성별. 예: ["FFMFF", ...]</summary>
             public List<string> rounds = new List<string>();
+            /// <summary>(선택, 12-04) 대사 s1~s5 목소리를 맡은 캐릭터 번호(1~5, 한 번씩). 예: "23541" = s1 목소리는 캐릭터 2, s2 는 캐릭터 3 …
+            /// 목소리는 대사 번호마다 세 라운드 모두 같은 사람이라, 성별뿐 아니라 나이까지 맞출 수 있다. 비어 있으면 같은 성별 안에서 무작위.</summary>
+            public string voiceChars;
         }
 
         [Serializable] public class Data { public List<ThemeCast> themes = new List<ThemeCast>(); }
@@ -43,6 +47,22 @@ namespace Phishing.Core
 
         public static int[] Identity() => new[] { 0, 1, 2, 3, 4 };
 
+        /// <summary>voiceChars → [대사 인덱스 0~4] = 캐릭터 번호 0~4. 1~5 가 한 번씩 있지 않으면 null(무작위 방식으로).</summary>
+        public static int[] FixedMap(ThemeCast cast)
+        {
+            if (cast == null || string.IsNullOrEmpty(cast.voiceChars) || cast.voiceChars.Length != 5) return null;
+            var map = new int[5];
+            var seen = new bool[5];
+            for (int k = 0; k < 5; k++)
+            {
+                int c = cast.voiceChars[k] - '1';
+                if (c < 0 || c > 4 || seen[c]) return null;
+                seen[c] = true;
+                map[k] = c;
+            }
+            return map;
+        }
+
         /// <summary>
         /// 자리별 캐릭터 번호(0~4)를 돌려준다. order[자리] = 대사 인덱스(0~4, 대사 번호 - 1).
         /// 같은 성별 캐릭터가 모자라면 남은 캐릭터로 채우고 경고를 남긴다.
@@ -51,6 +71,13 @@ namespace Phishing.Core
         {
             data ??= Load();
             var cast = data?.themes?.Find(t => t.id == themeId);
+            var fixedMap = FixedMap(cast);
+            if (fixedMap != null)
+            {
+                var byVoice = new int[5];
+                for (int slot = 0; slot < 5; slot++) byVoice[slot] = fixedMap[order[slot]];
+                return byVoice;
+            }
             if (cast == null || cast.chars == null || cast.chars.Length < 5
                 || cast.rounds == null || roundIndex < 1 || roundIndex > cast.rounds.Count
                 || cast.rounds[roundIndex - 1] == null || cast.rounds[roundIndex - 1].Length < 5)
