@@ -36,8 +36,10 @@ namespace Phishing.UI
             settings.name = "RuntimePanelSettings";
             settings.scaleMode = PanelScaleMode.ScaleWithScreenSize;
             settings.referenceResolution = new Vector2Int(1920, 1080);
-            settings.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
-            settings.match = 0.5f;
+            // Expand: 1920×1080 판 전체가 언제나 화면 안에 들어오게 줄인다(남는 쪽은 넓어짐).
+            // 예전 MatchWidthOrHeight(0.5)는 휴대폰 가로(약 19.5:9)나 주소창이 높이를 먹은 브라우저에서
+            // 판 높이가 1080보다 작아져, 아래쪽(T 화면 [시작하기] 등)이 화면 밖으로 밀렸다(12-03).
+            settings.screenMatchMode = PanelScreenMatchMode.Expand;
             settings.clearColor = false;
             var theme = Resources.Load<ThemeStyleSheet>("UI/RuntimeTheme");
             if (theme != null) settings.themeStyleSheet = theme;
@@ -49,8 +51,8 @@ namespace Phishing.UI
             doc.panelSettings = settings;
             go.SetActive(true);
 
-            // 본문 = Noto Sans KR, 제목·버튼·이름표 = GameRound(나눔스퀘어라운드 ExtraBold 를 줄인 판, 12-02). 없으면 굵은 본문 글꼴로
-            Ui.SetFonts(Resources.Load<Font>("Fonts/NotoSansKR-Medium"), Resources.Load<Font>("Fonts/NotoSansKR-Bold"),
+            // 본문 = GameSans(Pretendard Medium·Bold 를 줄인 판, 12-03), 제목·버튼·이름표 = GameRound(나눔스퀘어라운드 ExtraBold 를 줄인 판, 12-02). 없으면 굵은 본문 글꼴로
+            Ui.SetFonts(Resources.Load<Font>("Fonts/GameSans-Medium"), Resources.Load<Font>("Fonts/GameSans-Bold"),
                         Resources.Load<Font>("Fonts/GameRound-ExtraBold"));
             // 게임 커서: 노란 화살표, 고르기 화면 사람 위에서는 조준경 (휴대폰에는 커서가 없어 PC에서만, 12-02)
             Ui.SetCursors(Resources.Load<Texture2D>("UI/cursor_arrow"), Resources.Load<Texture2D>("UI/cursor_aim"));
@@ -164,14 +166,16 @@ namespace Phishing.UI
         }
 
         /// <summary>마우스 아래를 보고: 켜진 버튼(Ui.PressClass) → 살짝 키우고 노란 화살표,
-        /// 고르기 화면의 사람(Ui.AimClass) → 조준경 커서, 그 밖 → 노란 화살표 커서. 휴대폰(터치)에서는 마우스가 없으므로 하지 않는다.</summary>
+        /// 고르기 화면의 사람(Ui.AimClass) → 조준경 커서, 그 밖 → 노란 화살표 커서. 휴대폰이나 손가락으로 누르는 중에는 하지 않는다.</summary>
         void UpdateHover()
         {
             if (Root.panel == null) return;
             Vector3 m;
             try
             {
-                if (Input.touchSupported) { Ui.SetPointer(null, false); return; }
+                // 웹(WebGL)에서는 PC 브라우저도 touchSupported 가 true 로 나와 조준경이 한 번도 안 나왔다(12-04).
+                // 그래서 '터치를 지원하는 기기'가 아니라 '휴대폰이거나 지금 손가락으로 누르는 중'일 때만 끈다.
+                if (Application.isMobilePlatform || Input.touchCount > 0) { Ui.SetPointer(null, false); return; }
                 m = Input.mousePosition;
             }
             catch (InvalidOperationException) { return; }
